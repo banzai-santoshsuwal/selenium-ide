@@ -45,8 +45,12 @@ export class WindowSession {
   // set window as opened in the session
   setOpenedWindow(windowId) {
     this.openedWindowIds[windowId] = true
-    browser.runtime.getBackgroundPage().then(backgroundWindow => {
-      backgroundWindow.openedWindowIds.push(windowId)
+    browser.storage.local.get('openedWindowIds').then(result => {
+      const openedWindowIds = result.openedWindowIds || []
+      if (!openedWindowIds.includes(windowId)) {
+        openedWindowIds.push(windowId)
+      }
+      browser.storage.local.set({ openedWindowIds })
     })
   }
 
@@ -106,9 +110,7 @@ export class WindowSession {
       await browser.windows.remove(windowId)
     }
     this.openedWindowIds = {}
-    browser.runtime.getBackgroundPage().then(backgroundWindow => {
-      backgroundWindow.openedWindowIds = []
-    })
+    browser.storage.local.set({ openedWindowIds: [] })
   }
 
   async focusIDEWindow() {

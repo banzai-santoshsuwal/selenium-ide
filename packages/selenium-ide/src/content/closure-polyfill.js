@@ -16,7 +16,6 @@
 // under the License.
 
 /*eslint-disable no-undef*/
-
 goog.global = window
 
 goog.require('goog.debug')
@@ -25,11 +24,11 @@ goog.require('goog.dom.DomHelper')
 
 var _d = goog.dom.DomHelper
 Object.defineProperty(goog.dom, 'DomHelper', {
-  get: function() {
+  get: function () {
     return _d
   },
 
-  set: function(_value) {
+  set: function (_value) {
     // disallow setting of the DomHelper as it will be voided
     //_d = value;
   },
@@ -44,13 +43,13 @@ goog.require('bot.inject')
 goog.require('bot.inject.cache')
 goog.require('bot.userAgent')
 goog.require('bot.Keyboard')
-bot.getWindow = function() {
+bot.getWindow = function () {
   return bot.window_
 }
-bot.setWindow = function(win) {
+bot.setWindow = function (win) {
   bot.window_ = win
 }
-bot.getDocument = function() {
+bot.getDocument = function () {
   return bot.window_.document
 }
 

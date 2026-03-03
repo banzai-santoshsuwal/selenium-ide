@@ -22,12 +22,17 @@ const ExtractTextPlugin = require('extract-text-webpack-plugin')
 const CopyWebpackPlugin = require('copy-webpack-plugin')
 const UglifyJsPlugin = require('uglifyjs-webpack-plugin')
 const autoprefixer = require('autoprefixer')
+// Replacement string for eval in atoms.js
+const evalReplacement =
+  'var goog=__merge(goog||__merge({},window.goog),{"debug":{"goog":{}},"dom":{"DomHelper":{}},"provide":function(){},"require":function(){},"define":function(){}});var bot=__merge(bot||__merge({},window.bot),{"action":{},"events":{},"locators":{},"inject":{"cache":{}},"userAgent":{},"Keyboard":{}});var core=__merge(core||__merge({},window.core),{"firefox":{},"events":{},"text":{},"locators":{}});'
 
 const isProduction = process.env.NODE_ENV === 'production'
 
 module.exports = {
   context: path.resolve(__dirname, 'src'),
-  devtool: isProduction ? 'source-map' : 'cheap-eval-source-map',
+  // devtool: isProduction ? 'source-map' : 'cheap-module-source-map',
+  devtool: 'source-map',
+  // devtool: false,
   entry: {
     polyfills: ['./content/setup'],
     playback: ['./content/commands-api'],
@@ -73,6 +78,7 @@ module.exports = {
             test: /google-closure-library\/closure\/goog\/.*\.js/,
             loader: 'closure-loader',
             options: {
+              eval: false,
               paths: [
                 path.resolve(
                   __dirname,
@@ -97,6 +103,7 @@ module.exports = {
             use: {
               loader: 'closure-loader',
               options: {
+                eval: false,
                 es6mode: true,
                 watch: false,
                 paths: [
@@ -122,6 +129,7 @@ module.exports = {
             use: {
               loader: 'closure-loader',
               options: {
+                eval: false,
                 es6mode: true,
                 watch: false,
                 paths: [
@@ -142,6 +150,7 @@ module.exports = {
             use: {
               loader: 'closure-loader',
               options: {
+                eval: false,
                 es6mode: true,
                 watch: false,
                 paths: [
@@ -155,6 +164,7 @@ module.exports = {
                   ),
                   path.resolve(__dirname, 'selenium/third_party/wgxpath'),
                   path.resolve(__dirname, 'selenium/atoms'),
+                  // path.resolve(__dirname, 'selenium/webdriver'),
                 ],
               },
             },
@@ -168,6 +178,7 @@ module.exports = {
             use: {
               loader: 'closure-loader',
               options: {
+                eval: false,
                 es6mode: true,
                 watch: false,
                 paths: [
@@ -259,25 +270,27 @@ module.exports = {
   },
   plugins: (isProduction
     ? [
-        new UglifyJsPlugin({
-          uglifyOptions: {
-            warnings: false, // Suppress uglification warnings
+      new UglifyJsPlugin({
+        uglifyOptions: {
+          warnings: false, // Suppress uglification warnings
+          ecma: 6,
+          compress: {
             ecma: 6,
-            compress: {
-              ecma: 6,
-              evaluate: false,
-            },
-            output: {
-              ecma: 6,
-              comments: false,
-              beautify: false,
-              ascii_only: true,
-            },
+            evaluate: true,
+            typeofs: false,
+            pure_getters: true,
           },
-          sourceMap: true,
-          exclude: [/\.min\.js$/gi], // skip pre-minified libs
-        }),
-      ]
+          output: {
+            ecma: 6,
+            comments: false,
+            beautify: false,
+            ascii_only: true,
+          },
+        },
+        sourceMap: true,
+        exclude: [/\.min\.js$/gi], // skip pre-minified libs
+      }),
+    ]
     : []
   ).concat([
     // globally add google closure library
@@ -342,5 +355,27 @@ module.exports = {
     // https://github.com/jmblog/how-to-optimize-momentjs-with-webpack
     // You can remove this if you don't use Moment.js:
     new webpack.IgnorePlugin(/^\.\/locale$/, /moment$/),
+    // Custom plugin to remove eval from atoms.js
+    {
+      apply: compiler => {
+        compiler.plugin('emit', (compilation, callback) => {
+          console.log('Available assets:', Object.keys(compilation.assets))
+          // const atomsAsset = compilation.assets['atoms.js']
+          // if (atomsAsset) {
+          //   console.log('Found atoms.js')
+          //   let source = atomsAsset.source()
+          //   source = source
+          //     .split(
+          //       'eval(\'var goog=__merge(goog||__merge({}, window.goog),{"debug":{},"dom":{"DomHelper":{}}});var bot=__merge(bot||__merge({}, window.bot),{"action":{},"events":{},"locators":{},"inject":{"cache":{}},"userAgent":{},"Keyboard":{}});var core=__merge(core||__merge({}, window.core),{"firefox":{},"events":{},"text":{},"locators":{}});\');'
+          //     )
+          //     .join(evalReplacement)
+          //   atomsAsset.source = () => source
+          //   atomsAsset.size = () => source.length
+          //   console.log('Replaced eval in atoms.js')
+          // }
+          callback()
+        })
+      },
+    },
   ]),
 }

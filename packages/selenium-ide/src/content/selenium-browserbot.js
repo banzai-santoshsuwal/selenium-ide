@@ -98,11 +98,11 @@ export default class BrowserBot {
     Object.assign(this, PageBot.prototype)
     this._registerAllLocatorFunctions()
 
-    this.recordPageLoad = function() {
+    this.recordPageLoad = function () {
       self.newPageLoaded = true
     }
 
-    this.isNewPageLoaded = function() {
+    this.isNewPageLoaded = function () {
       let e
 
       if (this.pageLoadError) {
@@ -144,28 +144,28 @@ export default class BrowserBot {
       }
     }
 
-    this.setAllowNativeXPath = function(allow) {
+    this.setAllowNativeXPath = function (allow) {
       this.xpathEvaluator.setAllowNativeXPath(allow)
     }
 
-    this.setIgnoreAttributesWithoutValue = function(ignore) {
+    this.setIgnoreAttributesWithoutValue = function (ignore) {
       this.xpathEvaluator.setIgnoreAttributesWithoutValue(ignore)
     }
 
-    this.setXPathEngine = function(engineName) {
+    this.setXPathEngine = function (engineName) {
       this.xpathEvaluator.setCurrentEngine(engineName)
     }
 
-    this.getXPathEngine = function() {
+    this.getXPathEngine = function () {
       return this.xpathEvaluator.getCurrentEngine()
     }
   }
 }
 
 // DGF PageBot exists for backwards compatibility with old user-extensions
-const PageBot = function() {}
+const PageBot = function () { }
 
-BrowserBot.createForWindow = function(window, proxyInjectionMode) {
+BrowserBot.createForWindow = function (window, proxyInjectionMode) {
   let browserbot
   if (browserVersion.isIE) {
     browserbot = new IEBrowserBot(window)
@@ -186,11 +186,11 @@ BrowserBot.createForWindow = function(window, proxyInjectionMode) {
 }
 
 // todo: rename?  This doesn't actually "do" anything.
-BrowserBot.prototype.doModalDialogTest = function(test) {
+BrowserBot.prototype.doModalDialogTest = function (test) {
   this.modalDialogTest = test
 }
 
-BrowserBot.prototype.cancelNextConfirmation = function(result) {
+BrowserBot.prototype.cancelNextConfirmation = function (result) {
   this.nextConfirmResult = result
 }
 
@@ -198,11 +198,11 @@ BrowserBot.prototype.cancelNextConfirmation = function(result) {
 //this.nextResult = result;
 //};
 
-BrowserBot.prototype.hasAlerts = function() {
+BrowserBot.prototype.hasAlerts = function () {
   return this.recordedAlerts.length > 0
 }
 
-BrowserBot.prototype.relayBotToRC = function(s) {
+BrowserBot.prototype.relayBotToRC = function (s) {
   // DGF need to do this funny trick to see if we're in PI mode, because
   // "this" might be the window, rather than the browserbot (e.g. during window.alert)
   let piMode = this.proxyInjectionMode
@@ -216,17 +216,17 @@ BrowserBot.prototype.relayBotToRC = function(s) {
   }
 }
 
-BrowserBot.prototype.relayToRC = function() {
+BrowserBot.prototype.relayToRC = function () {
   return null
 }
 
-BrowserBot.prototype.resetPopups = function() {
+BrowserBot.prototype.resetPopups = function () {
   this.recordedAlerts = []
   this.recordedConfirmations = []
   this.recordedPrompts = []
 }
 
-BrowserBot.prototype.getNextAlert = function() {
+BrowserBot.prototype.getNextAlert = function () {
   let t = this.recordedAlerts.shift()
   if (t) {
     t = t.replace(/\n/g, ' ') // because Selenese loses \n's when retrieving text from HTML table
@@ -235,21 +235,21 @@ BrowserBot.prototype.getNextAlert = function() {
   return t
 }
 
-BrowserBot.prototype.hasConfirmations = function() {
+BrowserBot.prototype.hasConfirmations = function () {
   return this.recordedConfirmations.length > 0
 }
 
-BrowserBot.prototype.getNextConfirmation = function() {
+BrowserBot.prototype.getNextConfirmation = function () {
   let t = this.recordedConfirmations.shift()
   this.relayBotToRC('browserbot.recordedConfirmations')
   return t
 }
 
-BrowserBot.prototype.hasPrompts = function() {
+BrowserBot.prototype.hasPrompts = function () {
   return this.recordedPrompts.length > 0
 }
 
-BrowserBot.prototype.getNextPrompt = function() {
+BrowserBot.prototype.getNextPrompt = function () {
   let t = this.recordedPrompts.shift()
   this.relayBotToRC('browserbot.recordedPrompts')
   return t
@@ -257,7 +257,7 @@ BrowserBot.prototype.getNextPrompt = function() {
 
 /* Fire a mouse event in a browser-compatible manner */
 
-BrowserBot.prototype.triggerMouseEvent = function(
+BrowserBot.prototype.triggerMouseEvent = function (
   element,
   eventType,
   canBubble,
@@ -314,8 +314,8 @@ BrowserBot.prototype.triggerMouseEvent = function(
 }
 
 //DragAndDropExt, Shuo-Heng Shih, SELAB, CSIE, NCKU, 2016/10/17
-BrowserBot.prototype.triggerDragEvent = function(element, target) {
-  const getXpathOfElement = function(element) {
+BrowserBot.prototype.triggerDragEvent = function (element, target) {
+  const getXpathOfElement = function (element) {
     if (element == null) {
       return 'null'
     }
@@ -404,7 +404,7 @@ BrowserBot.prototype.triggerDragEvent = function(element, target) {
   doc.body.appendChild(scriptTag)
 }
 
-BrowserBot.prototype._windowClosed = function(win) {
+BrowserBot.prototype._windowClosed = function (win) {
   try {
     let c = win.closed
     if (c == null) return true
@@ -419,7 +419,7 @@ BrowserBot.prototype._windowClosed = function(win) {
 
 BrowserBot.uniqueKey = 1
 
-BrowserBot.prototype._modifyWindow = function(win) {
+BrowserBot.prototype._modifyWindow = function (win) {
   // In proxyInjectionMode, have to suppress //LOG calls in _modifyWindow to avoid an infinite loop
   if (this._windowClosed(win)) {
     if (!this.proxyInjectionMode) {
@@ -452,14 +452,14 @@ BrowserBot.prototype._modifyWindow = function(win) {
     for (let i = 0; i < win.frames.length; i++) {
       try {
         this._modifyWindow(win.frames[i])
-      } catch (e) {} // eslint-disable-line no-empty
+      } catch (e) { } // eslint-disable-line no-empty
       // we're just trying to be opportunistic; don't worry if this doesn't work out
     }
   }
   return win
 }
 
-BrowserBot.prototype.selectWindow = function(target) {
+BrowserBot.prototype.selectWindow = function (target) {
   if (!target || target == 'null') {
     this._selectTopWindow()
     return
@@ -489,7 +489,7 @@ BrowserBot.prototype.selectWindow = function(target) {
   }
 }
 
-BrowserBot.prototype.selectPopUp = function(windowId) {
+BrowserBot.prototype.selectPopUp = function (windowId) {
   if (!windowId || windowId == 'null') {
     this._selectFirstNonTopWindow()
   } else {
@@ -497,14 +497,14 @@ BrowserBot.prototype.selectPopUp = function(windowId) {
   }
 }
 
-BrowserBot.prototype._selectTopWindow = function() {
+BrowserBot.prototype._selectTopWindow = function () {
   this.currentWindowName = null
   this.currentWindow = this.topWindow
   this.topFrame = this.topWindow
   this.isSubFrameSelected = false
 }
 
-BrowserBot.prototype._selectWindowByWindowId = function(windowId) {
+BrowserBot.prototype._selectWindowByWindowId = function (windowId) {
   try {
     this._selectWindowByName(windowId)
   } catch (e) {
@@ -512,14 +512,14 @@ BrowserBot.prototype._selectWindowByWindowId = function(windowId) {
   }
 }
 
-BrowserBot.prototype._selectWindowByName = function(target) {
+BrowserBot.prototype._selectWindowByName = function (target) {
   this.currentWindow = this.getWindowByName(target, false)
   this.topFrame = this.currentWindow
   this.currentWindowName = target
   this.isSubFrameSelected = false
 }
 
-BrowserBot.prototype._selectWindowByTitle = function(target) {
+BrowserBot.prototype._selectWindowByTitle = function (target) {
   let windowName = this.getWindowNameByTitle(target)
   if (!windowName) {
     this._selectTopWindow()
@@ -528,14 +528,14 @@ BrowserBot.prototype._selectWindowByTitle = function(target) {
   }
 }
 
-BrowserBot.prototype._selectFirstNonTopWindow = function() {
+BrowserBot.prototype._selectFirstNonTopWindow = function () {
   let names = this.getNonTopWindowNames()
   if (names.length) {
     this._selectWindowByName(names[0])
   }
 }
 
-BrowserBot.prototype.selectFrame = function(target) {
+BrowserBot.prototype.selectFrame = function (target) {
   let frame
 
   if (target.indexOf('index=') == 0) {
@@ -602,7 +602,7 @@ BrowserBot.prototype.selectFrame = function(target) {
   this.getCurrentWindow()
 }
 
-BrowserBot.prototype.doesThisFrameMatchFrameExpression = function(
+BrowserBot.prototype.doesThisFrameMatchFrameExpression = function (
   currentFrameString,
   target
 ) {
@@ -627,7 +627,7 @@ BrowserBot.prototype.doesThisFrameMatchFrameExpression = function(
       mySandbox
     )
     //eval("t=" + currentFrameString + "." + target);
-  } catch (e) {} // eslint-disable-line no-empty
+  } catch (e) { } // eslint-disable-line no-empty
   let autWindow = this.browserbot.getCurrentWindow()
   if (t != null) {
     try {
@@ -673,12 +673,12 @@ BrowserBot.prototype.doesThisFrameMatchFrameExpression = function(
       if (element.contentWindow == autWindow) {
         return true
       }
-    } catch (e) {} // eslint-disable-line no-empty
+    } catch (e) { } // eslint-disable-line no-empty
   }
   return false
 }
 
-BrowserBot.prototype.abortXhrRequest = function() {
+BrowserBot.prototype.abortXhrRequest = function () {
   if (this.ignoreResponseCode) {
     //LOG.debug("XHR response code being ignored. Nothing to abort.");
   } else {
@@ -690,7 +690,7 @@ BrowserBot.prototype.abortXhrRequest = function() {
   }
 }
 
-BrowserBot.prototype.onXhrStateChange = function(method) {
+BrowserBot.prototype.onXhrStateChange = function (method) {
   //LOG.info("onXhrStateChange(): xhr.readyState = " + this.xhr.readyState + " method = " + method + " time = " + new Date().getTime());
   if (this.xhr.readyState == 4) {
     // check if the request got aborted.
@@ -729,7 +729,7 @@ BrowserBot.prototype.onXhrStateChange = function(method) {
   }
 }
 
-BrowserBot.prototype.openWindow = function(url, windowID) {
+BrowserBot.prototype.openWindow = function (url, windowID) {
   if (url != '') {
     url = 'https://www.google.com'
   }
@@ -743,15 +743,15 @@ BrowserBot.prototype.openWindow = function(url, windowID) {
   }
 }
 
-BrowserBot.prototype.setIFrameLocation = function(iframe, location) {
+BrowserBot.prototype.setIFrameLocation = function (iframe, location) {
   iframe.src = location
 }
 
-BrowserBot.prototype.getCurrentPage = function() {
+BrowserBot.prototype.getCurrentPage = function () {
   return this
 }
 
-BrowserBot.prototype.windowNeedsModifying = function(win, uniqueId) {
+BrowserBot.prototype.windowNeedsModifying = function (win, uniqueId) {
   // On anything but Firefox, checking the unique id is enough.
   // Firefox 4 introduces a race condition which selenium regularly loses.
 
@@ -770,11 +770,11 @@ BrowserBot.prototype.windowNeedsModifying = function(win, uniqueId) {
     if (versionChecker.compare(appInfo.version, '4.0b1') >= 0) {
       return win.alert.toString().indexOf('native code') != -1
     }
-  } catch (ignored) {} // eslint-disable-line no-empty
+  } catch (ignored) { } // eslint-disable-line no-empty
   return !win[uniqueId]
 }
 
-BrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
+BrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function (
   originalWindow,
   browserBot
 ) {
@@ -793,12 +793,12 @@ BrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
     return
   }
 
-  windowToModify.alert = function(alert) {
+  windowToModify.alert = function (alert) {
     browserBot.recordedAlerts.push(alert)
     self.relayBotToRC.call(self, 'browserbot.recordedAlerts')
   }
 
-  windowToModify.confirm = function(message) {
+  windowToModify.confirm = function (message) {
     browserBot.recordedConfirmations.push(message)
     let result = browserBot.nextConfirmResult
     browserBot.nextConfirmResult = true
@@ -806,7 +806,7 @@ BrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
     return result
   }
 
-  windowToModify.prompt = function(message) {
+  windowToModify.prompt = function (message) {
     browserBot.recordedPrompts.push(message)
     let result = !browserBot.nextConfirmResult
       ? null
@@ -828,7 +828,7 @@ BrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
 
   let isHTA = browserVersion.isHTA
 
-  let newOpen = function(url, windowName, windowFeatures, replaceFlag) {
+  let newOpen = function (url, windowName, windowFeatures, replaceFlag) {
     let myOriginalOpen = originalOpen
     if (isHTA) {
       myOriginalOpen = this[originalOpenReference]
@@ -881,7 +881,7 @@ BrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
  * Call the supplied function when a the current page unloads and a new one loads.
  * This is done by polling continuously until the document changes and is fully loaded.
  */
-BrowserBot.prototype.modifySeparateTestWindowToDetectPageLoads = function(
+BrowserBot.prototype.modifySeparateTestWindowToDetectPageLoads = function (
   windowObject
 ) {
   // Since the unload event doesn't fire in Safari 1.3, we start polling immediately
@@ -930,13 +930,13 @@ BrowserBot.prototype.modifySeparateTestWindowToDetectPageLoads = function(
   }
 }
 
-BrowserBot.prototype._isHTASubFrame = function() {
+BrowserBot.prototype._isHTASubFrame = function () {
   if (!browserVersion.isHTA) return false
   // DGF this is wrong! what if "win" isn't the selected window?
   return this.isSubFrameSelected
 }
 
-BrowserBot.prototype._getFrameElement = function(win) {
+BrowserBot.prototype._getFrameElement = function (win) {
   let frameElement = null
   let caught
   try {
@@ -950,7 +950,7 @@ BrowserBot.prototype._getFrameElement = function(win) {
     let parentContainsIdenticallyNamedFrame = false
     try {
       parentContainsIdenticallyNamedFrame = win.parent.frames[win.name]
-    } catch (e) {} // eslint-disable-line no-empty
+    } catch (e) { } // eslint-disable-line no-empty
     // this may fail if access is denied to the parent; in that case, assume it's not a pop-up
 
     if (parentContainsIdenticallyNamedFrame) {
@@ -961,7 +961,7 @@ BrowserBot.prototype._getFrameElement = function(win) {
         if (result) {
           return result
         }
-      } catch (e) {} // eslint-disable-line no-empty
+      } catch (e) { } // eslint-disable-line no-empty
       // it was worth a try! _getFrameElementsByName is often slow
       result = this._getFrameElementByName(win.name, win.parent.document, win)
       return result
@@ -974,7 +974,7 @@ BrowserBot.prototype._getFrameElement = function(win) {
   return frameElement
 }
 
-BrowserBot.prototype._getFrameElementByName = function(name, doc, win) {
+BrowserBot.prototype._getFrameElementByName = function (name, doc, win) {
   let frames
   let frame
   let i
@@ -1002,7 +1002,7 @@ BrowserBot.prototype._getFrameElementByName = function(name, doc, win) {
  * Since we might call this before the original page is unloaded, we first check to see that the current location
  * or href is different from the original one.
  */
-BrowserBot.prototype.pollForLoad = function(
+BrowserBot.prototype.pollForLoad = function (
   loadFunction,
   windowObject,
   originalDocument,
@@ -1072,7 +1072,7 @@ BrowserBot.prototype.pollForLoad = function(
   }
 }
 
-BrowserBot.prototype._isSamePage = function(
+BrowserBot.prototype._isSamePage = function (
   windowObject,
   originalDocument,
   originalLocation,
@@ -1116,14 +1116,14 @@ BrowserBot.prototype._isSamePage = function(
   return sameDoc && sameLoc && sameHref && markedLoc
 }
 
-BrowserBot.prototype._isSameDocument = function(
+BrowserBot.prototype._isSameDocument = function (
   originalDocument,
   currentDocument
 ) {
   return originalDocument === currentDocument
 }
 
-BrowserBot.prototype.getReadyState = function(windowObject, currentDocument) {
+BrowserBot.prototype.getReadyState = function (windowObject, currentDocument) {
   let rs = currentDocument.readyState
   if (rs == null) {
     if (
@@ -1180,7 +1180,7 @@ BrowserBot.prototype.getReadyState = function(windowObject, currentDocument) {
  asynchronously executed autonomous units.  This is deprecated, but remains here
  for future reference.
  */
-BrowserBot.prototype.XXXreschedulePoller = function(
+BrowserBot.prototype.XXXreschedulePoller = function (
   loadFunction,
   windowObject,
   originalDocument,
@@ -1189,7 +1189,7 @@ BrowserBot.prototype.XXXreschedulePoller = function(
   marker
 ) {
   let self = this
-  window.setTimeout(function() {
+  window.setTimeout(function () {
     self.pollForLoad(
       loadFunction,
       windowObject,
@@ -1205,7 +1205,7 @@ BrowserBot.prototype.XXXreschedulePoller = function(
  * To enable it, rename it to "reschedulePoller", so it will override the
  * existing reschedulePoller function
  */
-BrowserBot.prototype.XXXreschedulePoller = function(
+BrowserBot.prototype.XXXreschedulePoller = function (
   loadFunction,
   windowObject,
   originalDocument,
@@ -1219,7 +1219,7 @@ BrowserBot.prototype.XXXreschedulePoller = function(
   button.appendChild(buttonName)
   let tools = doc.getElementById('tools')
   let self = this
-  button.onclick = function() {
+  button.onclick = function () {
     tools.removeChild(button)
     self.pollForLoad(
       loadFunction,
@@ -1234,7 +1234,7 @@ BrowserBot.prototype.XXXreschedulePoller = function(
   window.setTimeout(button.onclick, 500)
 }
 
-BrowserBot.prototype.reschedulePoller = function(
+BrowserBot.prototype.reschedulePoller = function (
   loadFunction,
   windowObject,
   originalDocument,
@@ -1243,7 +1243,7 @@ BrowserBot.prototype.reschedulePoller = function(
   marker
 ) {
   let self = this
-  let pollerFunction = function() {
+  let pollerFunction = function () {
     self.pollForLoad(
       loadFunction,
       windowObject,
@@ -1256,7 +1256,7 @@ BrowserBot.prototype.reschedulePoller = function(
   this.windowPollers.push(pollerFunction)
 }
 
-BrowserBot.prototype.runScheduledPollers = function() {
+BrowserBot.prototype.runScheduledPollers = function () {
   //LOG.debug("runScheduledPollers");
   let oldPollers = this.windowPollers
   this.windowPollers = new Array()
@@ -1266,7 +1266,7 @@ BrowserBot.prototype.runScheduledPollers = function() {
   //LOG.debug("runScheduledPollers DONE");
 }
 
-BrowserBot.prototype.isPollingForLoad = function(win) {
+BrowserBot.prototype.isPollingForLoad = function (win) {
   let marker
   let frameElement = this._getFrameElement(win)
   let htaSubFrame = this._isHTASubFrame(win)
@@ -1286,7 +1286,7 @@ BrowserBot.prototype.isPollingForLoad = function(win) {
   return marker
 }
 
-BrowserBot.prototype.getWindowByName = function(windowName, doNotModify) {
+BrowserBot.prototype.getWindowByName = function (windowName, doNotModify) {
   //LOG.debug("getWindowByName(" + windowName + ")");
   // First look in the map of opened windows
   let targetWindow = this.openedWindows[windowName]
@@ -1303,7 +1303,7 @@ BrowserBot.prototype.getWindowByName = function(windowName, doNotModify) {
           if (!this._windowClosed(targetWindow)) {
             ok = targetWindow.location.href
           }
-        } catch (e) {} // eslint-disable-line no-empty
+        } catch (e) { } // eslint-disable-line no-empty
         if (ok) break
       }
     }
@@ -1330,7 +1330,7 @@ BrowserBot.prototype.getWindowByName = function(windowName, doNotModify) {
 /**
  * Find a window name from the window title.
  */
-BrowserBot.prototype.getWindowNameByTitle = function(windowTitle) {
+BrowserBot.prototype.getWindowNameByTitle = function (windowTitle) {
   //LOG.debug("getWindowNameByTitle(" + windowTitle + ")");
 
   // First look in the map of opened windows and iterate them
@@ -1357,13 +1357,13 @@ BrowserBot.prototype.getWindowNameByTitle = function(windowTitle) {
     if (this.topWindow.document.title == windowTitle) {
       return ''
     }
-  } catch (e) {} // eslint-disable-line no-empty
+  } catch (e) { } // eslint-disable-line no-empty
   // IE Perm denied
 
   throw new SeleniumError('Could not find window with title ' + windowTitle)
 }
 
-BrowserBot.prototype.getNonTopWindowNames = function() {
+BrowserBot.prototype.getNonTopWindowNames = function () {
   let nonTopWindowNames = []
 
   for (let windowName in this.openedWindows) {
@@ -1376,7 +1376,7 @@ BrowserBot.prototype.getNonTopWindowNames = function() {
   return nonTopWindowNames
 }
 
-BrowserBot.prototype.getCurrentWindow = function(doNotModify) {
+BrowserBot.prototype.getCurrentWindow = function (doNotModify) {
   if (this.proxyInjectionMode) {
     return window
   }
@@ -1396,12 +1396,12 @@ BrowserBot.prototype.getCurrentWindow = function(doNotModify) {
  * This should work even for windows with an XPCNativeWrapper. Returns the
  * current window object.
  */
-BrowserBot.prototype.getUserWindow = function() {
+BrowserBot.prototype.getUserWindow = function () {
   let userWindow = this.getCurrentWindow(true)
   return userWindow
 }
 
-BrowserBot.prototype._handleClosedSubFrame = function(testWindow, doNotModify) {
+BrowserBot.prototype._handleClosedSubFrame = function (testWindow, doNotModify) {
   if (this.proxyInjectionMode) {
     return testWindow
   }
@@ -1439,14 +1439,14 @@ BrowserBot.prototype._handleClosedSubFrame = function(testWindow, doNotModify) {
   return testWindow
 }
 
-BrowserBot.prototype.setShouldHighlightElement = function(shouldHighlight) {
+BrowserBot.prototype.setShouldHighlightElement = function (shouldHighlight) {
   this.shouldHighlightLocatedElement = shouldHighlight
 }
 
 /*****************************************************************/
 /* BROWSER-SPECIFIC FUNCTIONS ONLY AFTER THIS LINE */
 
-BrowserBot.prototype._registerAllLocatorFunctions = function() {
+BrowserBot.prototype._registerAllLocatorFunctions = function () {
   // TODO - don't do this in the constructor - only needed once ever
   this.locationStrategies = {}
   for (let functionName in this) {
@@ -1466,7 +1466,7 @@ BrowserBot.prototype._registerAllLocatorFunctions = function() {
   /**
    * Find a locator based on a prefix.
    */
-  this.findElementBy = function(locatorType, locator, inDocument, inWindow) {
+  this.findElementBy = function (locatorType, locator, inDocument, inWindow) {
     let locatorFunction = this.locationStrategies[locatorType]
     if (!locatorFunction) {
       throw new SeleniumError(
@@ -1479,7 +1479,7 @@ BrowserBot.prototype._registerAllLocatorFunctions = function() {
   /**
    * The implicit locator, that is used when no prefix is supplied.
    */
-  this.locationStrategies['implicit'] = function(
+  this.locationStrategies['implicit'] = function (
     locator,
     inDocument,
     inWindow
@@ -1494,11 +1494,11 @@ BrowserBot.prototype._registerAllLocatorFunctions = function() {
   }
 }
 
-BrowserBot.prototype.getDocument = function() {
+BrowserBot.prototype.getDocument = function () {
   return core.firefox.unwrap(this.getCurrentWindow().document)
 }
 
-BrowserBot.prototype.getTitle = function() {
+BrowserBot.prototype.getTitle = function () {
   let t = this.getDocument().title
   if (typeof t == 'string') {
     t = t.trim()
@@ -1506,7 +1506,7 @@ BrowserBot.prototype.getTitle = function() {
   return t
 }
 
-BrowserBot.prototype.getCookieByName = function(cookieName, doc) {
+BrowserBot.prototype.getCookieByName = function (cookieName, doc) {
   if (!doc) doc = this.getDocument()
   let ck = doc.cookie
   if (!ck) return null
@@ -1522,7 +1522,7 @@ BrowserBot.prototype.getCookieByName = function(cookieName, doc) {
   return null
 }
 
-BrowserBot.prototype.getAllCookieNames = function(doc) {
+BrowserBot.prototype.getAllCookieNames = function (doc) {
   if (!doc) doc = this.getDocument()
   let ck = doc.cookie
   if (!ck) return []
@@ -1537,7 +1537,7 @@ BrowserBot.prototype.getAllCookieNames = function(doc) {
   return cookieNames
 }
 
-BrowserBot.prototype.getAllRawCookieNames = function(doc) {
+BrowserBot.prototype.getAllRawCookieNames = function (doc) {
   if (!doc) doc = this.getDocument()
   let ck = doc.cookie
   if (!ck) return []
@@ -1559,7 +1559,7 @@ function encodeURIComponentWithASPHack(uri) {
   return aggressiveEncoding
 }
 
-BrowserBot.prototype.deleteCookie = function(cookieName, domain, path, doc) {
+BrowserBot.prototype.deleteCookie = function (cookieName, domain, path, doc) {
   if (!doc) doc = this.getDocument()
   let expireDateInMilliseconds = new Date().getTime() + -1 * 1000
 
@@ -1597,7 +1597,7 @@ BrowserBot.prototype.deleteCookie = function(cookieName, domain, path, doc) {
 }
 
 /** Try to delete cookie, return false if it didn't work */
-BrowserBot.prototype._maybeDeleteCookie = function(
+BrowserBot.prototype._maybeDeleteCookie = function (
   cookieName,
   domain,
   path,
@@ -1607,7 +1607,7 @@ BrowserBot.prototype._maybeDeleteCookie = function(
   return !this.getCookieByName(cookieName, doc)
 }
 
-BrowserBot.prototype._recursivelyDeleteCookieDomains = function(
+BrowserBot.prototype._recursivelyDeleteCookieDomains = function (
   cookieName,
   domain,
   path,
@@ -1636,7 +1636,7 @@ BrowserBot.prototype._recursivelyDeleteCookieDomains = function(
   }
 }
 
-BrowserBot.prototype._recursivelyDeleteCookie = function(
+BrowserBot.prototype._recursivelyDeleteCookie = function (
   cookieName,
   domain,
   path,
@@ -1659,7 +1659,7 @@ BrowserBot.prototype._recursivelyDeleteCookie = function(
   return this._recursivelyDeleteCookieDomains(cookieName, domain, path, doc)
 }
 
-BrowserBot.prototype.recursivelyDeleteCookie = function(
+BrowserBot.prototype.recursivelyDeleteCookie = function (
   cookieName,
   domain,
   path,
@@ -1694,7 +1694,7 @@ BrowserBot.prototype.recursivelyDeleteCookie = function(
 /*
  * Finds an element on the current page, using various lookup protocols
  */
-BrowserBot.prototype.findElementOrNull = function(locator, win) {
+BrowserBot.prototype.findElementOrNull = function (locator, win) {
   locator = parse_locator(locator)
 
   if (win == null) {
@@ -1710,7 +1710,7 @@ BrowserBot.prototype.findElementOrNull = function(locator, win) {
   return element
 }
 
-BrowserBot.prototype.findElement = function(locator, win) {
+BrowserBot.prototype.findElement = function (locator, win) {
   let element = this.findElementOrNull(locator, win)
   if (element == null)
     throw new SeleniumError('Element ' + locator + ' not found')
@@ -1724,7 +1724,7 @@ BrowserBot.prototype.findElement = function(locator, win) {
  * @param {string} using The selector to use.
  * @param {Document|Element} root The root of the search path.
  */
-BrowserBot.prototype.findElementsLikeWebDriver = function(how, using, root) {
+BrowserBot.prototype.findElementsLikeWebDriver = function (how, using, root) {
   let by = {}
   by[how] = using
 
@@ -1747,7 +1747,7 @@ BrowserBot.prototype.findElementsLikeWebDriver = function(how, using, root) {
  * In non-IE browsers, getElementById() does not search by name.  Instead, we
  * we search separately by id and name.
  */
-BrowserBot.prototype.locateElementByIdentifier = function(
+BrowserBot.prototype.locateElementByIdentifier = function (
   identifier,
   inDocument,
   inWindow
@@ -1768,7 +1768,7 @@ BrowserBot.prototype.locateElementByIdentifier = function(
 /**
  * Find the element with id - can't rely on getElementById, coz it returns by name as well in IE..
  */
-BrowserBot.prototype.locateElementById = function(identifier, inDocument) {
+BrowserBot.prototype.locateElementById = function (identifier, inDocument) {
   let element = inDocument.getElementById(identifier)
   if (element && element.getAttribute('id') === identifier) {
     return element
@@ -1798,7 +1798,7 @@ BrowserBot.prototype.locateElementById = function(identifier, inDocument) {
  * Find an element by name, refined by (optional) element-filter
  * expressions.
  */
-BrowserBot.prototype.locateElementByName = function(locator, document) {
+BrowserBot.prototype.locateElementByName = function (locator, document) {
   let elements = document.getElementsByTagName('*')
   //UnnamedWinIFrameExt, Jie-Lin You, SELAB, CSIE, NCKU, 2016/11/23
   /*
@@ -1822,7 +1822,7 @@ BrowserBot.prototype.locateElementByName = function(locator, document) {
 /**
  * Finds an element using by evaluating the specfied string.
  */
-BrowserBot.prototype.locateElementByDomTraversal = function(domTraversal) {
+BrowserBot.prototype.locateElementByDomTraversal = function (domTraversal) {
   let element = null
 
   //Evalinsandbox
@@ -1846,7 +1846,7 @@ BrowserBot.prototype.locateElementByDomTraversal = function(domTraversal) {
 
 BrowserBot.prototype.locateElementByDomTraversal.prefix = 'dom'
 
-BrowserBot.prototype.locateElementByStoredReference = function(locator) {
+BrowserBot.prototype.locateElementByStoredReference = function (locator) {
   try {
     return core.locators.findElement('stored=' + locator)
   } catch (e) {
@@ -1855,7 +1855,7 @@ BrowserBot.prototype.locateElementByStoredReference = function(locator) {
 }
 BrowserBot.prototype.locateElementByStoredReference.prefix = 'stored'
 
-BrowserBot.prototype.locateElementByWebDriver = function(locator) {
+BrowserBot.prototype.locateElementByWebDriver = function (locator) {
   try {
     return core.locators.findElement('webdriver=' + locator)
   } catch (e) {
@@ -1868,7 +1868,7 @@ BrowserBot.prototype.locateElementByWebDriver.prefix = 'webdriver'
  * Finds an element identified by the xpath expression. Expressions _must_
  * begin with "//".
  */
-BrowserBot.prototype.locateElementByXPath = function(xpath, inDocument) {
+BrowserBot.prototype.locateElementByXPath = function (xpath, inDocument) {
   return this.xpathEvaluator.selectSingleNode(
     inDocument,
     xpath,
@@ -1886,7 +1886,7 @@ BrowserBot.prototype.locateElementByXPath = function(xpath, inDocument) {
  * @param {=Document} inDocument The document to search in.
  * @param {=Window} inWindow The window the document is in.
  */
-BrowserBot.prototype.locateElementsByXPath = function(xpath, inDocument) {
+BrowserBot.prototype.locateElementsByXPath = function (xpath, inDocument) {
   return this.xpathEvaluator.selectNodes(
     inDocument,
     xpath,
@@ -1897,7 +1897,7 @@ BrowserBot.prototype.locateElementsByXPath = function(xpath, inDocument) {
   )
 }
 
-BrowserBot.prototype._namespaceResolver = function(prefix) {
+BrowserBot.prototype._namespaceResolver = function (prefix) {
   if (prefix == 'html' || prefix == 'xhtml' || prefix == 'x') {
     return 'http://www.w3.org/1999/xhtml'
   } else if (prefix == 'mathml') {
@@ -1912,7 +1912,7 @@ BrowserBot.prototype._namespaceResolver = function(prefix) {
 /**
  * Returns the number of xpath results.
  */
-BrowserBot.prototype.evaluateXPathCount = function(selector, inDocument) {
+BrowserBot.prototype.evaluateXPathCount = function (selector, inDocument) {
   let locator = parse_locator(selector)
   if (locator.type == 'xpath' || locator.type == 'implicit') {
     return bot.locators.findElements({ xpath: locator.string }, inDocument)
@@ -1926,7 +1926,7 @@ BrowserBot.prototype.evaluateXPathCount = function(selector, inDocument) {
 /**
  * Returns the number of css results.
  */
-BrowserBot.prototype.evaluateCssCount = function(selector, inDocument) {
+BrowserBot.prototype.evaluateCssCount = function (selector, inDocument) {
   let locator = parse_locator(selector)
   if (locator.type == 'css' || locator.type == 'implicit') {
     return bot.locators.findElements({ css: locator.string }, inDocument).length
@@ -1940,7 +1940,7 @@ BrowserBot.prototype.evaluateCssCount = function(selector, inDocument) {
  * Finds a link element with text matching the expression supplied. Expressions must
  * begin with "link:".
  */
-BrowserBot.prototype.locateElementByLinkText = function(linkText, inDocument) {
+BrowserBot.prototype.locateElementByLinkText = function (linkText, inDocument) {
   let links = inDocument.getElementsByTagName('a')
   for (let i = 0; i < links.length; i++) {
     let element = links[i]
@@ -1957,7 +1957,7 @@ BrowserBot.prototype.locateElementByLinkText.prefix = 'link'
  * Returns an attribute based on an attribute locator. This is made up of an element locator
  * suffixed with @attribute-name.
  */
-BrowserBot.prototype.findAttribute = function(locator) {
+BrowserBot.prototype.findAttribute = function (locator) {
   // Split into locator + attributeName
   let attributePos = locator.lastIndexOf('@')
   let elementLocator = locator.slice(0, attributePos)
@@ -1972,7 +1972,7 @@ BrowserBot.prototype.findAttribute = function(locator) {
 /*
  * Select the specified option and trigger the relevant events of the element.
  */
-BrowserBot.prototype.selectOption = function(element, optionToSelect) {
+BrowserBot.prototype.selectOption = function (element, optionToSelect) {
   bot.events.fire(element, bot.events.EventType.FOCUS)
   let changed = false
   for (let i = 0; i < element.options.length; i++) {
@@ -1994,7 +1994,7 @@ BrowserBot.prototype.selectOption = function(element, optionToSelect) {
 /*
  * Select the specified option and trigger the relevant events of the element.
  */
-BrowserBot.prototype.addSelection = function(element, option) {
+BrowserBot.prototype.addSelection = function (element, option) {
   this.checkMultiselect(element)
   bot.events.fire(element, bot.events.EventType.FOCUS)
   if (!option.selected) {
@@ -2006,7 +2006,7 @@ BrowserBot.prototype.addSelection = function(element, option) {
 /*
  * Select the specified option and trigger the relevant events of the element.
  */
-BrowserBot.prototype.removeSelection = function(element, option) {
+BrowserBot.prototype.removeSelection = function (element, option) {
   this.checkMultiselect(element)
   bot.events.fire(element, bot.events.EventType.FOCUS)
   if (option.selected) {
@@ -2015,13 +2015,13 @@ BrowserBot.prototype.removeSelection = function(element, option) {
   }
 }
 
-BrowserBot.prototype.checkMultiselect = function(element) {
+BrowserBot.prototype.checkMultiselect = function (element) {
   if (!element.multiple) {
     throw new SeleniumError('Not a multi-select')
   }
 }
 
-BrowserBot.prototype.replaceText = function(element, stringValue) {
+BrowserBot.prototype.replaceText = function (element, stringValue) {
   bot.events.fire(element, bot.events.EventType.FOCUS)
   bot.events.fire(element, bot.events.EventType.SELECT)
   let maxLengthAttr = element.getAttribute('maxLength')
@@ -2049,19 +2049,19 @@ BrowserBot.prototype.replaceText = function(element, stringValue) {
   // DGF this used to be skipped in chrome URLs, but no longer.  Is xpcnativewrappers to blame?
   try {
     bot.events.fire(element, bot.events.EventType.CHANGE)
-  } catch (e) {} // eslint-disable-line no-empty
+  } catch (e) { } // eslint-disable-line no-empty
 }
 
-BrowserBot.prototype.clickElement = function(element, clientX, clientY) {
+BrowserBot.prototype.clickElement = function (element, clientX, clientY) {
   this._fireEventOnElement('click', element, clientX, clientY)
 }
 
-BrowserBot.prototype.doubleClickElement = function(element, clientX, clientY) {
+BrowserBot.prototype.doubleClickElement = function (element, clientX, clientY) {
   this._fireEventOnElement('dblclick', element, clientX, clientY)
 }
 
 // The contextmenu event is fired when the user right-clicks to open the context menu
-BrowserBot.prototype.contextMenuOnElement = function(
+BrowserBot.prototype.contextMenuOnElement = function (
   element,
   clientX,
   clientY
@@ -2071,7 +2071,7 @@ BrowserBot.prototype.contextMenuOnElement = function(
 
 //UnnamedWinIFrameExt, Jie-Lin You, SELAB, CSIE, NCKU, 2016/05/26
 //UnnamedWinIFrameExt, Jie-Lin You, SELAB, CSIE, NCKU, 2016/11/17
-BrowserBot.prototype._modifyElementTarget = function(e) {
+BrowserBot.prototype._modifyElementTarget = function (e) {
   let element = this.findClickableElement(e) || e
   if (element.target) {
     if (element.target == '_blank' || /^selenium_blank/.test(element.target)) {
@@ -2091,7 +2091,7 @@ BrowserBot.prototype._modifyElementTarget = function(e) {
 }
 
 //UnnamedWinIFrameExt, Jie-Lin You, SELAB, CSIE, NCKU, 2016/11/17
-BrowserBot.prototype.findClickableElement = function(e) {
+BrowserBot.prototype.findClickableElement = function (e) {
   if (!e.tagName) return null
   let tagName = e.tagName.toLowerCase()
   let type = e.type
@@ -2118,7 +2118,7 @@ BrowserBot.prototype.findClickableElement = function(e) {
   }
 }
 
-BrowserBot.prototype._handleClickingImagesInsideLinks = function(
+BrowserBot.prototype._handleClickingImagesInsideLinks = function (
   targetWindow,
   element
 ) {
@@ -2132,7 +2132,7 @@ BrowserBot.prototype._handleClickingImagesInsideLinks = function(
   }
 }
 
-BrowserBot.prototype._getTargetWindow = function(element) {
+BrowserBot.prototype._getTargetWindow = function (element) {
   let targetWindow = element.ownerDocument.defaultView
   if (element.target) {
     targetWindow = this._getFrameFromGlobal(element.target)
@@ -2140,7 +2140,7 @@ BrowserBot.prototype._getTargetWindow = function(element) {
   return targetWindow
 }
 
-BrowserBot.prototype._getFrameFromGlobal = function(target) {
+BrowserBot.prototype._getFrameFromGlobal = function (target) {
   if (target == '_self') {
     return this.getCurrentWindow()
   }
@@ -2166,7 +2166,7 @@ BrowserBot.prototype._getFrameFromGlobal = function(target) {
   return this.getCurrentWindow().open('', target)
 }
 
-BrowserBot.prototype.bodyText = function() {
+BrowserBot.prototype.bodyText = function () {
   if (!this.getDocument().body) {
     throw new SeleniumError(
       "Couldn't access document.body.  Is this HTML page fully loaded?"
@@ -2175,7 +2175,7 @@ BrowserBot.prototype.bodyText = function() {
   return bot.dom.getVisibleText(this.getDocument().body)
 }
 
-BrowserBot.prototype.getAllButtons = function() {
+BrowserBot.prototype.getAllButtons = function () {
   let elements = this.getDocument().getElementsByTagName('input')
   let result = []
 
@@ -2192,7 +2192,7 @@ BrowserBot.prototype.getAllButtons = function() {
   return result
 }
 
-BrowserBot.prototype.getAllFields = function() {
+BrowserBot.prototype.getAllFields = function () {
   let elements = this.getDocument().getElementsByTagName('input')
   let result = []
 
@@ -2205,7 +2205,7 @@ BrowserBot.prototype.getAllFields = function() {
   return result
 }
 
-BrowserBot.prototype.getAllLinks = function() {
+BrowserBot.prototype.getAllLinks = function () {
   let elements = this.getDocument().getElementsByTagName('a')
   let result = []
 
@@ -2220,15 +2220,15 @@ function isDefined(value) {
   return typeof value != undefined
 }
 
-BrowserBot.prototype.goBack = function() {
+BrowserBot.prototype.goBack = function () {
   this.getCurrentWindow().history.back()
 }
 
-BrowserBot.prototype.goForward = function() {
+BrowserBot.prototype.goForward = function () {
   this.getCurrentWindow().history.forward()
 }
 
-BrowserBot.prototype.close = function() {
+BrowserBot.prototype.close = function () {
   if (browserVersion.isIE) {
     // fix "do you want to close this window" warning in IE
     // You can only close windows that you have opened.
@@ -2238,7 +2238,7 @@ BrowserBot.prototype.close = function() {
       window.open('', this.topFrame.name, '')
       this.topFrame.close()
       return
-    } catch (e) {} // eslint-disable-line no-empty
+    } catch (e) { } // eslint-disable-line no-empty
   }
   if (
     browserVersion.isChrome ||
@@ -2251,14 +2251,14 @@ BrowserBot.prototype.close = function() {
   }
 }
 
-BrowserBot.prototype.refresh = function() {
+BrowserBot.prototype.refresh = function () {
   this.getCurrentWindow().location.reload(true)
 }
 
 /**
  * Refine a list of elements using a filter.
  */
-BrowserBot.prototype.selectElementsBy = function(filterType, filter, elements) {
+BrowserBot.prototype.selectElementsBy = function (filterType, filter, elements) {
   let filterFunction = BrowserBot.filterFunctions[filterType]
   if (!filterFunction) {
     throw new SeleniumError(
@@ -2271,7 +2271,7 @@ BrowserBot.prototype.selectElementsBy = function(filterType, filter, elements) {
 
 BrowserBot.filterFunctions = {}
 
-BrowserBot.filterFunctions.name = function(name, elements) {
+BrowserBot.filterFunctions.name = function (name, elements) {
   let selectedElements = []
   for (let i = 0; i < elements.length; i++) {
     if (elements[i].name === name) {
@@ -2281,7 +2281,7 @@ BrowserBot.filterFunctions.name = function(name, elements) {
   return selectedElements
 }
 
-BrowserBot.filterFunctions.value = function(value, elements) {
+BrowserBot.filterFunctions.value = function (value, elements) {
   let selectedElements = []
   for (let i = 0; i < elements.length; i++) {
     if (elements[i].value === value) {
@@ -2291,7 +2291,7 @@ BrowserBot.filterFunctions.value = function(value, elements) {
   return selectedElements
 }
 
-BrowserBot.filterFunctions.index = function(index, elements) {
+BrowserBot.filterFunctions.index = function (index, elements) {
   index = Number(index)
   if (isNaN(index) || index < 0) {
     throw new SeleniumError('Illegal Index: ' + index)
@@ -2302,7 +2302,7 @@ BrowserBot.filterFunctions.index = function(index, elements) {
   return [elements[index]]
 }
 
-BrowserBot.prototype.selectElements = function(
+BrowserBot.prototype.selectElements = function (
   filterExpr,
   elements,
   defaultFilterType
@@ -2322,18 +2322,18 @@ BrowserBot.prototype.selectElements = function(
 /**
  * Find an element by css selector
  */
-BrowserBot.prototype.locateElementByCss = function(locator, document) {
+BrowserBot.prototype.locateElementByCss = function (locator, document) {
   let elements = bot.locators.findElements({ css: locator }, document)
   if (elements.length != 0) return elements[0]
   return null
 }
 
 /* prompt */
-BrowserBot.prototype.cancelNextPrompt = function() {
+BrowserBot.prototype.cancelNextPrompt = function () {
   return this.setNextPromptResult(null)
 }
 
-BrowserBot.prototype.setNextPromptResult = function(result) {
+BrowserBot.prototype.setNextPromptResult = function (result) {
   this.promptResponse = false
   let self = this
 
@@ -2346,9 +2346,9 @@ BrowserBot.prototype.setNextPromptResult = function(result) {
     '*'
   )
 
-  let response = new Promise(function(resolve, reject) {
+  let response = new Promise(function (resolve, reject) {
     let count = 0
-    let interval = setInterval(function() {
+    let interval = setInterval(function () {
       if (!self.promptResponse) {
         count++
         if (count > 60) {
@@ -2365,7 +2365,7 @@ BrowserBot.prototype.setNextPromptResult = function(result) {
   return response
 }
 
-BrowserBot.prototype.getPromptMessage = function() {
+BrowserBot.prototype.getPromptMessage = function () {
   this.promptResponse = false
   this.promptMessage = null
   let self = this
@@ -2376,9 +2376,9 @@ BrowserBot.prototype.getPromptMessage = function() {
     },
     '*'
   )
-  let response = new Promise(function(resolve, reject) {
+  let response = new Promise(function (resolve, reject) {
     let count = 0
-    let interval = setInterval(function() {
+    let interval = setInterval(function () {
       if (!self.promptResponse) {
         count++
         if (count > 60) {
@@ -2397,7 +2397,7 @@ BrowserBot.prototype.getPromptMessage = function() {
 }
 
 // confirm
-BrowserBot.prototype.setNextConfirmationResult = function(result) {
+BrowserBot.prototype.setNextConfirmationResult = function (result) {
   this.confirmationResponse = false
   let self = this
   window.postMessage(
@@ -2408,9 +2408,9 @@ BrowserBot.prototype.setNextConfirmationResult = function(result) {
     },
     '*'
   )
-  let response = new Promise(function(resolve, reject) {
+  let response = new Promise(function (resolve, reject) {
     let count = 0
-    let interval = setInterval(function() {
+    let interval = setInterval(function () {
       if (!self.confirmationResponse) {
         count++
         if (count > 60) {
@@ -2427,7 +2427,7 @@ BrowserBot.prototype.setNextConfirmationResult = function(result) {
   return response
 }
 
-BrowserBot.prototype.getConfirmationMessage = function() {
+BrowserBot.prototype.getConfirmationMessage = function () {
   this.confirmationResponse = false
   this.confirmationMessage = null
   let self = this
@@ -2438,9 +2438,9 @@ BrowserBot.prototype.getConfirmationMessage = function() {
     },
     '*'
   )
-  let response = new Promise(function(resolve, reject) {
+  let response = new Promise(function (resolve, reject) {
     let count = 0
-    let interval = setInterval(function() {
+    let interval = setInterval(function () {
       if (!self.confirmationResponse) {
         count++
         if (count > 60) {
@@ -2458,11 +2458,11 @@ BrowserBot.prototype.getConfirmationMessage = function() {
   return response
 }
 
-BrowserBot.prototype.getAlertMessage = function() {
+BrowserBot.prototype.getAlertMessage = function () {
   let self = this
-  let response = new Promise(function(resolve, reject) {
+  let response = new Promise(function (resolve, reject) {
     let count = 0
-    let interval = setInterval(function() {
+    let interval = setInterval(function () {
       if (!self.alertResponse) {
         count++
         if (count > 60) {
@@ -2495,14 +2495,14 @@ export class KonquerorBrowserBot extends BrowserBot {
   }
 }
 
-KonquerorBrowserBot.prototype.setIFrameLocation = function(iframe, location) {
+KonquerorBrowserBot.prototype.setIFrameLocation = function (iframe, location) {
   // Window doesn't fire onload event when setting src to the current value,
   // so we set it to blank first.
   iframe.src = 'about:blank'
   iframe.src = location
 }
 
-KonquerorBrowserBot.prototype._isSameDocument = function(
+KonquerorBrowserBot.prototype._isSameDocument = function (
   originalDocument,
   currentDocument
 ) {
@@ -2531,7 +2531,7 @@ export class OperaBrowserBot extends BrowserBot {
   }
 }
 
-OperaBrowserBot.prototype.setIFrameLocation = function(iframe, location) {
+OperaBrowserBot.prototype.setIFrameLocation = function (iframe, location) {
   if (iframe.src == location) {
     iframe.src = location + '?reload'
   } else {
@@ -2545,7 +2545,7 @@ export class IEBrowserBot extends BrowserBot {
   }
 }
 
-IEBrowserBot.prototype._handleClosedSubFrame = function(
+IEBrowserBot.prototype._handleClosedSubFrame = function (
   testWindow,
   doNotModify
 ) {
@@ -2573,7 +2573,7 @@ IEBrowserBot.prototype._handleClosedSubFrame = function(
   return testWindow
 }
 
-IEBrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
+IEBrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function (
   windowToModify,
   browserBot
 ) {
@@ -2585,7 +2585,7 @@ IEBrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
   // we will call the previous version of this method from within our own interception
   let oldShowModalDialog = windowToModify.showModalDialog
 
-  windowToModify.showModalDialog = function(url, args, features) {
+  windowToModify.showModalDialog = function (url, args, features) {
     // Get relative directory to where TestRunner.html lives
     // A risky assumption is that the user's TestRunner is named TestRunner.html
     let doc_location = document.location.toString()
@@ -2616,12 +2616,12 @@ IEBrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
   }
 }
 
-IEBrowserBot.prototype.modifySeparateTestWindowToDetectPageLoads = function(
+IEBrowserBot.prototype.modifySeparateTestWindowToDetectPageLoads = function (
   windowObject
 ) {
   this.pageUnloading = false
   let self = this
-  let pageUnloadDetector = function() {
+  let pageUnloadDetector = function () {
     self.pageUnloading = true
   }
   if (windowObject.addEventListener) {
@@ -2635,7 +2635,7 @@ IEBrowserBot.prototype.modifySeparateTestWindowToDetectPageLoads = function(
   )
 }
 
-IEBrowserBot.prototype.pollForLoad = function(
+IEBrowserBot.prototype.pollForLoad = function (
   loadFunction,
   windowObject,
   originalDocument,
@@ -2678,11 +2678,11 @@ IEBrowserBot.prototype.pollForLoad = function(
         try {
           windowObject.location.href
           canAccessThisWindow = true
-        } catch (e) {} // eslint-disable-line no-empty
+        } catch (e) { } // eslint-disable-line no-empty
         try {
           this.getCurrentWindow(true).location.href
           canAccessCurrentlySelectedWindow = true
-        } catch (e) {} // eslint-disable-line no-empty
+        } catch (e) { } // eslint-disable-line no-empty
         if (canAccessCurrentlySelectedWindow & !canAccessThisWindow) {
           //LOG.debug("pollForLoad (" + marker + ") ABORTING: " + this.pageLoadError.message + " (" + this.permDeniedCount[marker] + "), but the currently selected window is fine");
           // returning without rescheduling
@@ -2708,7 +2708,7 @@ IEBrowserBot.prototype.pollForLoad = function(
   }
 }
 
-IEBrowserBot.prototype._windowClosed = function(win) {
+IEBrowserBot.prototype._windowClosed = function (win) {
   try {
     let c = win.closed
     // frame windows claim to be non-closed when their parents are closed
@@ -2757,14 +2757,14 @@ IEBrowserBot.prototype._windowClosed = function(win) {
 /**
  * In IE, getElementById() also searches by name - this is an optimisation for IE.
  */
-IEBrowserBot.prototype.locateElementByIdentifer = function(
+IEBrowserBot.prototype.locateElementByIdentifer = function (
   identifier,
   inDocument
 ) {
   return inDocument.getElementById(identifier)
 }
 
-SafariBrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
+SafariBrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function (
   windowToModify,
   browserBot
 ) {
@@ -2779,7 +2779,7 @@ SafariBrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
    * of a button/href, any window.open calls aren't resolved relative to the app location.
    * So here we replace the open() method with one that does resolve the url correctly.
    */
-  windowToModify.open = function(url, windowName, windowFeatures, replaceFlag) {
+  windowToModify.open = function (url, windowName, windowFeatures, replaceFlag) {
     if (
       url.startsWith('http://') ||
       url.startsWith('https://') ||
@@ -2811,7 +2811,7 @@ SafariBrowserBot.prototype.modifyWindowToRecordPopUpDialogs = function(
   }
 }
 
-MozillaBrowserBot.prototype._fireEventOnElement = function(
+MozillaBrowserBot.prototype._fireEventOnElement = function (
   eventType,
   element,
   clientX,
@@ -2825,7 +2825,7 @@ MozillaBrowserBot.prototype._fireEventOnElement = function(
   // we capture the whole event, rather than the getPreventDefault() state at the time,
   // because we need to let the entire event bubbling and capturing to go through
   // before making a decision on whether we should force the href
-  element.addEventListener(eventType, function() {}, false)
+  element.addEventListener(eventType, function () { }, false)
 
   //this._modifyElementTarget(element);
 
@@ -2851,7 +2851,7 @@ MozillaBrowserBot.prototype._fireEventOnElement = function(
     */
 }
 
-OperaBrowserBot.prototype._fireEventOnElement = function(
+OperaBrowserBot.prototype._fireEventOnElement = function (
   eventType,
   element,
   clientX,
@@ -2870,7 +2870,7 @@ OperaBrowserBot.prototype._fireEventOnElement = function(
   }
 }
 
-KonquerorBrowserBot.prototype._fireEventOnElement = function(
+KonquerorBrowserBot.prototype._fireEventOnElement = function (
   eventType,
   element,
   clientX,
@@ -2898,7 +2898,7 @@ KonquerorBrowserBot.prototype._fireEventOnElement = function(
   }
 }
 
-SafariBrowserBot.prototype._fireEventOnElement = function(
+SafariBrowserBot.prototype._fireEventOnElement = function (
   eventType,
   element,
   clientX,
@@ -2924,12 +2924,12 @@ SafariBrowserBot.prototype._fireEventOnElement = function(
   }
 }
 
-SafariBrowserBot.prototype.refresh = function() {
+SafariBrowserBot.prototype.refresh = function () {
   let win = this.getCurrentWindow()
   if (win.location.hash) {
     // DGF Safari refuses to refresh when there's a hash symbol in the URL
     win.location.hash = ''
-    let actuallyReload = function() {
+    let actuallyReload = function () {
       win.location.reload(true)
     }
     window.setTimeout(actuallyReload, 1)
@@ -2938,7 +2938,7 @@ SafariBrowserBot.prototype.refresh = function() {
   }
 }
 
-IEBrowserBot.prototype._fireEventOnElement = function(
+IEBrowserBot.prototype._fireEventOnElement = function (
   eventType,
   element,
   clientX,
@@ -2952,7 +2952,7 @@ IEBrowserBot.prototype._fireEventOnElement = function(
   // Set a flag that records if the page will unload - this isn't always accurate, because
   // <a href="javascript:alert('foo'):"> triggers the onbeforeunload event, even thought the page won't unload
   let pageUnloading = false
-  let pageUnloadDetector = function() {
+  let pageUnloadDetector = function () {
     pageUnloading = true
   }
   if (win.addEventListener) {

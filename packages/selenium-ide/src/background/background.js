@@ -21,11 +21,28 @@ import { isStaging } from '../common/utils'
 let ideWindowId = undefined
 let master = {}
 let clickEnabled = true
+let openedWindowIds = []
 
-window.master = master
-window.openedWindowIds = []
+async function loadState() {
+  try {
+    const result = await browser.storage.local.get([
+      'ideWindowId',
+      'master',
+      'clickEnabled',
+      'openedWindowIds',
+    ])
+    ideWindowId = result.ideWindowId
+    master = result.master || {}
+    clickEnabled = result.clickEnabled !== false
+    openedWindowIds = result.openedWindowIds || []
+  } catch (e) {
+    console.error('Failed to load state:', e)
+  }
+}
 
-if (isStaging) openPanel({ windowId: 0 })
+loadState().then(() => {
+  if (isStaging) openPanel({ windowId: 0 })
+})
 
 function openPanel(tab) {
   let contentWindowId = tab.windowId
@@ -35,7 +52,8 @@ function openPanel(tab) {
         focused: true,
       })
       .catch(function() {
-        ideWindowId == undefined
+        ideWindowId = undefined
+        browser.storage.local.set({ ideWindowId: undefined })
         openPanel(tab)
       })
     return
@@ -44,8 +62,10 @@ function openPanel(tab) {
   }
 
   clickEnabled = false
+  browser.storage.local.set({ clickEnabled: false })
   setTimeout(function() {
     clickEnabled = true
+    browser.storage.local.set({ clickEnabled: true })
   }, 1500)
 
   return openWindowFromStorageResolution()
@@ -70,6 +90,7 @@ function openPanel(tab) {
                 return
               } else {
                 master[contentWindowId] = panelWindowInfo.id
+                browser.storage.local.set({ master })
                 resolve(panelWindowInfo)
                 clearInterval(interval)
               }
@@ -79,6 +100,7 @@ function openPanel(tab) {
     })
     .then(function bridge(panelWindowInfo) {
       ideWindowId = panelWindowInfo.id
+      browser.storage.local.set({ ideWindowId })
       return browser.tabs.sendMessage(panelWindowInfo.tabs[0].id, {
         selfWindowId: panelWindowInfo.id,
         commWindowId: contentWindowId,
@@ -108,7 +130,8 @@ function openWindowFromStorageResolution() {
       return browser.windows.create(
         Object.assign(
           {
-            url: browser.extension.getURL('index.html'),
+            url: browser.runtime.getURL('index.html'),
+            // url: browser.extension.getURL('index.html'),
             type: 'popup',
           },
           opts
@@ -120,7 +143,8 @@ function openWindowFromStorageResolution() {
       return browser.windows.create(
         Object.assign(
           {
-            url: browser.extension.getURL('index.html'),
+            url: browser.runtime.getURL('index.html'),
+            // url: browser.extension.getURL('index.html'),
             type: 'popup',
           },
           opts
@@ -145,7 +169,8 @@ function pointIsValid(point) {
   return point >= 0 && point.constructor.name === 'Number'
 }
 
-browser.browserAction.onClicked.addListener(openPanel)
+// browser.browserAction.onClicked.addListener(openPanel)
+browser.action.onClicked.addListener(openPanel)
 
 browser.windows.onRemoved.addListener(function(windowId) {
   let keys = Object.keys(master)
@@ -157,16 +182,19 @@ browser.windows.onRemoved.addListener(function(windowId) {
       }
     }
   }
+  browser.storage.local.set({ master })
   if (windowId === ideWindowId) {
     ideWindowId = undefined
+    browser.storage.local.set({ ideWindowId })
     Promise.all(
-      window.openedWindowIds.map(windowId =>
+      openedWindowIds.map(windowId =>
         browser.windows.remove(windowId).catch(() => {
           /* Window was removed previously by the user */
         })
       )
     ).then(() => {
-      window.openedWindowIds = []
+      openedWindowIds = []
+      browser.storage.local.set({ openedWindowIds })
     })
   }
 })
@@ -186,6 +214,7 @@ browser.runtime.onMessage.addListener(handleInternalMessage)
 function handleInternalMessage(message) {
   if (message.restart && message.controller && message.controller.id) {
     ideWindowId = undefined
+    browser.storage.local.set({ ideWindowId: undefined })
 
     browser.runtime
       .sendMessage({
@@ -274,5 +303,47 @@ browser.runtime.onInstalled.addListener(() => {
     browser.storage.local.set({
       updated: true,
     })
+  }
+})
+
+// Inject scripts using chrome.scripting.executeScript for MV3 CSP compliance
+// Inject scripts using chrome.scripting.executeScript for MV3 CSP compliance
+const scriptsToInject = [
+  'assets/vendor/global.js',
+  'assets/vendor/selenium-browserdetect.js',
+  'assets/atoms.js',
+  'assets/polyfills.js',
+  'assets/escape.js',
+  'assets/playback.js',
+  'assets/record.js',
+]
+
+async function injectScripts(tabId) {
+  for (const script of scriptsToInject) {
+    try {
+      await browser.scripting.executeScript({
+        target: { tabId: tabId, allFrames: true },
+        files: [script],
+      })
+    } catch (e) {
+      console.error('Failed to inject', script, e)
+    }
+  }
+}
+
+// browser.action.onClicked.addListener(tab => {
+//   console.log('tab id', tab.id)
+//   if (!tab.url.startsWith('chrome://')) {
+//     injectScripts(tab.id)
+//   }
+// })
+
+browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (
+    changeInfo.status === 'complete' &&
+    tab.url &&
+    !tab.url.startsWith('chrome')
+  ) {
+    // injectScripts(tabId)
   }
 })

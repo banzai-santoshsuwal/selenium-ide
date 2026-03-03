@@ -189,7 +189,7 @@ export default class Selenium {
     this.browserbot = browserbot
     this.optionLocatorFactory = new OptionLocatorFactory()
     // DGF for backwards compatibility
-    this.page = function() {
+    this.page = function () {
       return browserbot
     }
     this.defaultTimeout = Selenium.DEFAULT_TIMEOUT
@@ -201,14 +201,14 @@ Selenium.DEFAULT_TIMEOUT = 30 * 1000
 Selenium.DEFAULT_MOUSE_SPEED = 10
 Selenium.RIGHT_MOUSE_CLICK = 2
 
-Selenium.decorateFunctionWithTimeout = function(f, timeout, callback) {
+Selenium.decorateFunctionWithTimeout = function (f, timeout, callback) {
   if (f == null) {
     return null
   }
 
   let timeoutTime = getTimeoutTime(timeout)
 
-  return function() {
+  return function () {
     if (new Date().getTime() > timeoutTime) {
       if (callback != null) {
         callback()
@@ -219,21 +219,21 @@ Selenium.decorateFunctionWithTimeout = function(f, timeout, callback) {
   }
 }
 
-Selenium.createForWindow = function(window, proxyInjectionMode) {
+Selenium.createForWindow = function (window, proxyInjectionMode) {
   if (!window.location) {
     throw 'error: not a window!'
   }
   return Selenium(BrowserBot.createForWindow(window, proxyInjectionMode))
 }
 
-Selenium.prototype.reset = function() {
+Selenium.prototype.reset = function () {
   this.defaultTimeout = Selenium.DEFAULT_TIMEOUT
   // todo: this.browserbot.reset()
   this.browserbot.selectWindow('null')
   this.browserbot.resetPopups()
 }
 
-Selenium.prototype.eval = function(
+Selenium.prototype.eval = function (
   script,
   argv = [],
   scoped = true,
@@ -245,26 +245,26 @@ Selenium.prototype.eval = function(
     return window.eval(
       scoped
         ? `((...arguments) => (${script}))(...JSON.parse('${JSON.stringify(
-            argv
-          )}'))`
+          argv
+        )}'))`
         : script
     )
   } else {
     return window.eval(
       scoped
         ? `((...arguments) => {${script}})(...JSON.parse('${JSON.stringify(
-            argv
-          )}'))`
+          argv
+        )}'))`
         : script
     )
   }
 }
 
-Selenium.prototype.doEvaluateConditional = function(script) {
+Selenium.prototype.doEvaluateConditional = function (script) {
   return !!this.eval(script.script, script.argv, true, true)
 }
 
-Selenium.prototype.doVerifyChecked = function(locator) {
+Selenium.prototype.doVerifyChecked = function (locator) {
   let element = this.browserbot.findElement(locator)
   if (element.type !== 'checkbox' && element.type !== 'radio') {
     throw new Error(
@@ -275,7 +275,7 @@ Selenium.prototype.doVerifyChecked = function(locator) {
   }
 }
 
-Selenium.prototype.doVerifyNotChecked = function(locator) {
+Selenium.prototype.doVerifyNotChecked = function (locator) {
   let element = this.browserbot.findElement(locator)
   if (element.type !== 'checkbox' && element.type !== 'radio') {
     throw new Error(
@@ -286,19 +286,19 @@ Selenium.prototype.doVerifyNotChecked = function(locator) {
   }
 }
 
-Selenium.prototype.doVerifyEditable = function(locator) {
+Selenium.prototype.doVerifyEditable = function (locator) {
   if (!this.isEditable(locator)) {
     throw new Error(`Element with locator ${locator} is not editable`)
   }
 }
 
-Selenium.prototype.doVerifyNotEditable = function(locator) {
+Selenium.prototype.doVerifyNotEditable = function (locator) {
   if (this.isEditable(locator)) {
     throw new Error(`Element with locator ${locator} is editable`)
   }
 }
 
-Selenium.prototype.doVerifySelectedValue = function(locator, value) {
+Selenium.prototype.doVerifySelectedValue = function (locator, value) {
   let element = this.browserbot.findElement(locator)
   if (element.type !== 'select-one') {
     throw new Error(`Element with locator ${locator} is not a select`)
@@ -309,7 +309,7 @@ Selenium.prototype.doVerifySelectedValue = function(locator, value) {
   }
 }
 
-Selenium.prototype.doVerifyNotSelectedValue = function(locator, value) {
+Selenium.prototype.doVerifyNotSelectedValue = function (locator, value) {
   let element = this.browserbot.findElement(locator)
   if (element.type !== 'select-one') {
     throw new Error(`Element with locator ${locator} is not a select`)
@@ -318,15 +318,15 @@ Selenium.prototype.doVerifyNotSelectedValue = function(locator, value) {
   }
 }
 
-Selenium.prototype.doVerifyText = function(locator, value) {
+Selenium.prototype.doVerifyText = function (locator, value) {
   this.doAssertText(locator, value)
 }
 
-Selenium.prototype.doVerifyNotText = function(locator, value) {
+Selenium.prototype.doVerifyNotText = function (locator, value) {
   this.doAssertNotText(locator, value)
 }
 
-Selenium.prototype.doVerifyValue = function(locator, value) {
+Selenium.prototype.doVerifyValue = function (locator, value) {
   let element = this.browserbot.findElement(locator)
   if (element.value !== value) {
     throw new Error(
@@ -335,19 +335,19 @@ Selenium.prototype.doVerifyValue = function(locator, value) {
   }
 }
 
-Selenium.prototype.doVerifyTitle = function(value) {
+Selenium.prototype.doVerifyTitle = function (value) {
   if (goog.string.normalizeSpaces(this.getTitle()) !== value) {
     throw new Error(
       "Actual value '" +
-        goog.string.normalizeSpaces(this.getTitle()) +
-        "' did not match '" +
-        value +
-        "'"
+      goog.string.normalizeSpaces(this.getTitle()) +
+      "' did not match '" +
+      value +
+      "'"
     )
   }
 }
 
-Selenium.prototype.doVerifyElementPresent = function(locator) {
+Selenium.prototype.doVerifyElementPresent = function (locator) {
   try {
     this.browserbot.findElement(locator)
   } catch (error) {
@@ -359,7 +359,7 @@ Selenium.prototype.doVerifyElementPresent = function(locator) {
   }
 }
 
-Selenium.prototype.doVerifyElementNotPresent = function(locator) {
+Selenium.prototype.doVerifyElementNotPresent = function (locator) {
   try {
     this.browserbot.findElement(locator)
     throw new Error(`Element with locator ${locator} was found`)
@@ -370,11 +370,11 @@ Selenium.prototype.doVerifyElementNotPresent = function(locator) {
   }
 }
 
-Selenium.prototype.doVerify = function(variableName, expected) {
+Selenium.prototype.doVerify = function (variableName, expected) {
   return this.doAssert(variableName, expected)
 }
 
-Selenium.prototype.doAssert = function(variableName, expected) {
+Selenium.prototype.doAssert = function (variableName, expected) {
   return new Promise((res, rej) => {
     browser.runtime
       .sendMessage({
@@ -392,7 +392,7 @@ Selenium.prototype.doAssert = function(variableName, expected) {
   })
 }
 
-Selenium.prototype.doAssertChecked = function(locator) {
+Selenium.prototype.doAssertChecked = function (locator) {
   let element = this.browserbot.findElement(locator)
   if (element.type !== 'checkbox' && element.type !== 'radio') {
     throw new Error(
@@ -403,7 +403,7 @@ Selenium.prototype.doAssertChecked = function(locator) {
   }
 }
 
-Selenium.prototype.doAssertNotChecked = function(locator) {
+Selenium.prototype.doAssertNotChecked = function (locator) {
   let element = this.browserbot.findElement(locator)
   if (element.type !== 'checkbox' && element.type !== 'radio') {
     throw new Error(
@@ -414,19 +414,19 @@ Selenium.prototype.doAssertNotChecked = function(locator) {
   }
 }
 
-Selenium.prototype.doAssertEditable = function(locator) {
+Selenium.prototype.doAssertEditable = function (locator) {
   if (!this.isEditable(locator)) {
     throw new Error(`Element with locator ${locator} is not editable`)
   }
 }
 
-Selenium.prototype.doAssertNotEditable = function(locator) {
+Selenium.prototype.doAssertNotEditable = function (locator) {
   if (this.isEditable(locator)) {
     throw new Error(`Element with locator ${locator} is editable`)
   }
 }
 
-Selenium.prototype.doAssertSelectedValue = function(locator, value) {
+Selenium.prototype.doAssertSelectedValue = function (locator, value) {
   let element = this.browserbot.findElement(locator)
   if (element.type !== 'select-one') {
     throw new Error(`Element with locator ${locator} is not a select`)
@@ -437,7 +437,7 @@ Selenium.prototype.doAssertSelectedValue = function(locator, value) {
   }
 }
 
-Selenium.prototype.doVerifySelectedLabel = function(selectLocator, value) {
+Selenium.prototype.doVerifySelectedLabel = function (selectLocator, value) {
   let selectedLabel = this.findSelectedOptionProperty(selectLocator, 'text')
   if (selectedLabel !== value) {
     throw new Error(
@@ -446,7 +446,7 @@ Selenium.prototype.doVerifySelectedLabel = function(selectLocator, value) {
   }
 }
 
-Selenium.prototype.doAssertSelectedLabel = function(selectLocator, value) {
+Selenium.prototype.doAssertSelectedLabel = function (selectLocator, value) {
   let selectedLabel = this.findSelectedOptionProperty(selectLocator, 'text')
   if (selectedLabel !== value) {
     throw new Error(
@@ -455,7 +455,7 @@ Selenium.prototype.doAssertSelectedLabel = function(selectLocator, value) {
   }
 }
 
-Selenium.prototype.doAssertNotSelectedValue = function(locator, value) {
+Selenium.prototype.doAssertNotSelectedValue = function (locator, value) {
   let element = this.browserbot.findElement(locator)
   if (element.type !== 'select-one') {
     throw new Error(`Element with locator ${locator} is not a select`)
@@ -464,14 +464,14 @@ Selenium.prototype.doAssertNotSelectedValue = function(locator, value) {
   }
 }
 
-Selenium.prototype.findElementVisible = function(locator) {
+Selenium.prototype.findElementVisible = function (locator) {
   const element = this.browserbot.findElement(locator)
   if (!bot.dom.isShown(element))
     throw new Error(`Element ${locator} not visible`)
   return element
 }
 
-Selenium.prototype.doAssertText = function(locator, value) {
+Selenium.prototype.doAssertText = function (locator, value) {
   const element = this.findElementVisible(locator)
   const visibleText = bot.dom.getVisibleText(element).trim()
   if (visibleText !== value) {
@@ -479,7 +479,7 @@ Selenium.prototype.doAssertText = function(locator, value) {
   }
 }
 
-Selenium.prototype.doAssertNotText = function(locator, value) {
+Selenium.prototype.doAssertNotText = function (locator, value) {
   const element = this.findElementVisible(locator)
   const visibleText = bot.dom.getVisibleText(element).trim()
   if (visibleText === value) {
@@ -487,7 +487,7 @@ Selenium.prototype.doAssertNotText = function(locator, value) {
   }
 }
 
-Selenium.prototype.doAssertValue = function(locator, value) {
+Selenium.prototype.doAssertValue = function (locator, value) {
   let element = this.browserbot.findElement(locator)
   if (element.value !== value) {
     throw new Error(
@@ -496,19 +496,19 @@ Selenium.prototype.doAssertValue = function(locator, value) {
   }
 }
 
-Selenium.prototype.doAssertTitle = function(value) {
+Selenium.prototype.doAssertTitle = function (value) {
   if (goog.string.normalizeSpaces(this.getTitle()) !== value) {
     throw new Error(
       "Actual value '" +
-        goog.string.normalizeSpaces(this.getTitle()) +
-        "' did not match '" +
-        value +
-        "'"
+      goog.string.normalizeSpaces(this.getTitle()) +
+      "' did not match '" +
+      value +
+      "'"
     )
   }
 }
 
-Selenium.prototype.doAssertElementPresent = function(locator) {
+Selenium.prototype.doAssertElementPresent = function (locator) {
   try {
     this.browserbot.findElement(locator)
   } catch (error) {
@@ -520,7 +520,7 @@ Selenium.prototype.doAssertElementPresent = function(locator) {
   }
 }
 
-Selenium.prototype.doAssertElementNotPresent = function(locator) {
+Selenium.prototype.doAssertElementNotPresent = function (locator) {
   try {
     this.browserbot.findElement(locator)
     throw new Error(`Element with locator ${locator} was found`)
@@ -537,22 +537,22 @@ function throwIfNoVarNameProvided(varName) {
   }
 }
 
-Selenium.prototype.doStore = function(value, varName) {
+Selenium.prototype.doStore = function (value, varName) {
   throwIfNoVarNameProvided(varName)
   return browser.runtime.sendMessage({ storeStr: value, storeVar: varName })
 }
 
-Selenium.prototype.doStoreEval = function() {
+Selenium.prototype.doStoreEval = function () {
   throw new Error('store eval is obsolete please migrate to execute script')
 }
 
-Selenium.prototype.doStoreJson = function(json, varName) {
+Selenium.prototype.doStoreJson = function (json, varName) {
   throwIfNoVarNameProvided(varName)
   const result = JSON.parse(json)
   return browser.runtime.sendMessage({ storeStr: result, storeVar: varName })
 }
 
-Selenium.prototype.doStoreText = function(locator, varName) {
+Selenium.prototype.doStoreText = function (locator, varName) {
   throwIfNoVarNameProvided(varName)
   let text
   try {
@@ -576,7 +576,7 @@ Selenium.prototype.doStoreText = function(locator, varName) {
   })
 }
 
-Selenium.prototype.doStoreValue = function(locator, varName) {
+Selenium.prototype.doStoreValue = function (locator, varName) {
   throwIfNoVarNameProvided(varName)
   let element = this.browserbot.findElement(locator)
   return browser.runtime.sendMessage({
@@ -585,7 +585,7 @@ Selenium.prototype.doStoreValue = function(locator, varName) {
   })
 }
 
-Selenium.prototype.doStoreTitle = function(value, varName) {
+Selenium.prototype.doStoreTitle = function (value, varName) {
   throwIfNoVarNameProvided(varName)
   let doc = selenium.browserbot.getDocument()
   return browser.runtime.sendMessage({
@@ -594,7 +594,7 @@ Selenium.prototype.doStoreTitle = function(value, varName) {
   })
 }
 
-Selenium.prototype.doStoreXpathCount = function(xpath, varName) {
+Selenium.prototype.doStoreXpathCount = function (xpath, varName) {
   throwIfNoVarNameProvided(varName)
   let count = this.browserbot.evaluateXPathCount(
     xpath,
@@ -606,7 +606,7 @@ Selenium.prototype.doStoreXpathCount = function(xpath, varName) {
   })
 }
 
-Selenium.prototype.doStoreAttribute = function(locator, varName) {
+Selenium.prototype.doStoreAttribute = function (locator, varName) {
   throwIfNoVarNameProvided(varName)
   let attributeValue = this.browserbot.findAttribute(locator)
   return browser.runtime.sendMessage({
@@ -619,11 +619,11 @@ function waitUntil(condition, target, timeout, failureMessage) {
   if (!timeout) {
     throw new Error('Timeout not specified.')
   }
-  return new Promise(function(resolve, reject) {
+  return new Promise(function (resolve, reject) {
     let count = 0
     let retryInterval = 100
     let result
-    let interval = setInterval(function() {
+    let interval = setInterval(function () {
       if (count > timeout) {
         clearInterval(interval)
         reject(failureMessage)
@@ -648,11 +648,11 @@ function waitUntilText(condition, target, text, timeout, failureMessage) {
   if (!timeout) {
     throw new Error('Timeout not specified.')
   }
-  return new Promise(function(resolve, reject) {
+  return new Promise(function (resolve, reject) {
     let count = 0
     let retryInterval = 100
     let result
-    let interval = setInterval(function() {
+    let interval = setInterval(function () {
       if (count > timeout) {
         clearInterval(interval)
         reject(failureMessage)
@@ -673,7 +673,7 @@ function waitUntilText(condition, target, text, timeout, failureMessage) {
   })
 }
 
-Selenium.prototype.doWaitForElementPresent = function(locator, timeout) {
+Selenium.prototype.doWaitForElementPresent = function (locator, timeout) {
   return waitUntil(
     this.isElementPresent.bind(this),
     locator,
@@ -682,7 +682,7 @@ Selenium.prototype.doWaitForElementPresent = function(locator, timeout) {
   )
 }
 
-Selenium.prototype.doWaitForElementNotPresent = function(locator, timeout) {
+Selenium.prototype.doWaitForElementNotPresent = function (locator, timeout) {
   return waitUntil(
     isElementNotPresent.bind(this),
     locator,
@@ -691,7 +691,7 @@ Selenium.prototype.doWaitForElementNotPresent = function(locator, timeout) {
   )
 }
 
-Selenium.prototype.doWaitForElementVisible = function(locator, timeout) {
+Selenium.prototype.doWaitForElementVisible = function (locator, timeout) {
   return waitUntil(
     isDisplayed.bind(this),
     locator,
@@ -700,7 +700,7 @@ Selenium.prototype.doWaitForElementVisible = function(locator, timeout) {
   )
 }
 
-Selenium.prototype.doWaitForElementNotVisible = function(locator, timeout) {
+Selenium.prototype.doWaitForElementNotVisible = function (locator, timeout) {
   return waitUntil(
     isNotDisplayed.bind(this),
     locator,
@@ -709,7 +709,7 @@ Selenium.prototype.doWaitForElementNotVisible = function(locator, timeout) {
   )
 }
 
-Selenium.prototype.doWaitForElementEditable = function(locator, timeout) {
+Selenium.prototype.doWaitForElementEditable = function (locator, timeout) {
   return waitUntil(
     isEditable.bind(this),
     locator,
@@ -718,7 +718,7 @@ Selenium.prototype.doWaitForElementEditable = function(locator, timeout) {
   )
 }
 
-Selenium.prototype.doWaitForElementNotEditable = function(locator, timeout) {
+Selenium.prototype.doWaitForElementNotEditable = function (locator, timeout) {
   return waitUntil(
     isNotEditable.bind(this),
     locator,
@@ -727,7 +727,7 @@ Selenium.prototype.doWaitForElementNotEditable = function(locator, timeout) {
   )
 }
 
-Selenium.prototype.doWaitForText = function(locator, text) {
+Selenium.prototype.doWaitForText = function (locator, text) {
   return waitUntilText(
     isText.bind(this),
     locator,
@@ -738,7 +738,7 @@ Selenium.prototype.doWaitForText = function(locator, text) {
 }
 
 // xian
-Selenium.prototype.doWaitPreparation = function() {
+Selenium.prototype.doWaitPreparation = function () {
   // function setNewPageValue(e) {
   //     window.new_page = true;
   // };
@@ -789,7 +789,7 @@ Selenium.prototype.doWaitPreparation = function() {
   )
 }
 
-Selenium.prototype.doPrePageWait = function() {
+Selenium.prototype.doPrePageWait = function () {
   window.sideex_new_page = this.eval(
     '(function() {return window.new_page;}())',
     [],
@@ -797,7 +797,7 @@ Selenium.prototype.doPrePageWait = function() {
   )
 }
 
-Selenium.prototype.doPageWait = function() {
+Selenium.prototype.doPageWait = function () {
   // if (window.document.readyState == "complete") {
   //     return true;
   // } else {
@@ -813,7 +813,7 @@ Selenium.prototype.doPageWait = function() {
   )
 }
 
-Selenium.prototype.doAjaxWait = function() {
+Selenium.prototype.doAjaxWait = function () {
   // // check ajax wait
   // if (window.ajax_obj) {
   //     if (window.ajax_obj.length == 0) {
@@ -850,7 +850,7 @@ Selenium.prototype.doAjaxWait = function() {
   )
 }
 
-Selenium.prototype.doDomWait = function() {
+Selenium.prototype.doDomWait = function () {
   window.sideex_dom_time = this.eval(
     '(function() {return window.domModifiedTime;}())',
     [],
@@ -858,7 +858,7 @@ Selenium.prototype.doDomWait = function() {
   )
 }
 
-Selenium.prototype.doClick = function(locator) {
+Selenium.prototype.doClick = function (locator) {
   /**
    * Clicks on a link, button, checkbox or radio button. If the click action
    * causes a new page to load (like a link usually does), call
@@ -871,7 +871,7 @@ Selenium.prototype.doClick = function(locator) {
   bot.action.click(element)
 }
 
-Selenium.prototype.doDoubleClick = function(locator) {
+Selenium.prototype.doDoubleClick = function (locator) {
   /**
    * Double clicks on a link, button, checkbox or radio button. If the double click action
    * causes a new page to load (like a link usually does), call
@@ -884,7 +884,7 @@ Selenium.prototype.doDoubleClick = function(locator) {
   bot.action.doubleClick(element)
 }
 
-Selenium.prototype.doContextMenu = function(locator) {
+Selenium.prototype.doContextMenu = function (locator) {
   /**
    * Simulates opening the context menu for the specified element (as might happen if the user "right-clicked" on the element).
    *
@@ -895,7 +895,7 @@ Selenium.prototype.doContextMenu = function(locator) {
   bot.action.rightClick(element)
 }
 
-Selenium.prototype.doClickAt = function(locator, coordString) {
+Selenium.prototype.doClickAt = function (locator, coordString) {
   /**
    * Clicks on a link, button, checkbox or radio button. If the click action
    * causes a new page to load (like a link usually does), call
@@ -911,7 +911,7 @@ Selenium.prototype.doClickAt = function(locator, coordString) {
   bot.action.click(element, coords)
 }
 
-Selenium.prototype.doDoubleClickAt = function(locator, coordString) {
+Selenium.prototype.doDoubleClickAt = function (locator, coordString) {
   /**
    * Doubleclicks on a link, button, checkbox or radio button. If the action
    * causes a new page to load (like a link usually does), call
@@ -927,7 +927,7 @@ Selenium.prototype.doDoubleClickAt = function(locator, coordString) {
   bot.action.doubleClick(element, coords)
 }
 
-Selenium.prototype.doContextMenuAt = function(locator, coordString) {
+Selenium.prototype.doContextMenuAt = function (locator, coordString) {
   /**
    * Simulates opening the context menu for the specified element (as might happen if the user "right-clicked" on the element).
    *
@@ -941,7 +941,7 @@ Selenium.prototype.doContextMenuAt = function(locator, coordString) {
   bot.action.rightClick(element, coords)
 }
 
-Selenium.prototype.doFocus = function(locator) {
+Selenium.prototype.doFocus = function (locator) {
   /** Move the focus to the specified element; for example, if the element is an input field, move the cursor to that field.
    *
    * @param locator an <a href="#locators">element locator</a>
@@ -954,7 +954,7 @@ Selenium.prototype.doFocus = function(locator) {
   }
 }
 
-Selenium.prototype.doShiftKeyDown = function() {
+Selenium.prototype.doShiftKeyDown = function () {
   /**
    * Press the shift key and hold it down until doShiftUp() is called or a new page is loaded.
    *
@@ -963,7 +963,7 @@ Selenium.prototype.doShiftKeyDown = function() {
   core.events.shiftKeyDown_ = true
 }
 
-Selenium.prototype.doShiftKeyUp = function() {
+Selenium.prototype.doShiftKeyUp = function () {
   /**
    * Release the shift key.
    *
@@ -972,7 +972,7 @@ Selenium.prototype.doShiftKeyUp = function() {
   core.events.shiftKeyDown_ = false
 }
 
-Selenium.prototype.doMetaKeyDown = function() {
+Selenium.prototype.doMetaKeyDown = function () {
   /**
    * Press the meta key and hold it down until doMetaUp() is called or a new page is loaded.
    *
@@ -981,7 +981,7 @@ Selenium.prototype.doMetaKeyDown = function() {
   core.events.metaKeyDown_ = true
 }
 
-Selenium.prototype.doMetaKeyUp = function() {
+Selenium.prototype.doMetaKeyUp = function () {
   /**
    * Release the meta key.
    *
@@ -990,7 +990,7 @@ Selenium.prototype.doMetaKeyUp = function() {
   core.events.metaKeyDown_ = false
 }
 
-Selenium.prototype.doAltKeyDown = function() {
+Selenium.prototype.doAltKeyDown = function () {
   /**
    * Press the alt key and hold it down until doAltUp() is called or a new page is loaded.
    *
@@ -999,7 +999,7 @@ Selenium.prototype.doAltKeyDown = function() {
   core.events.altKeyDown_ = true
 }
 
-Selenium.prototype.doAltKeyUp = function() {
+Selenium.prototype.doAltKeyUp = function () {
   /**
    * Release the alt key.
    *
@@ -1008,7 +1008,7 @@ Selenium.prototype.doAltKeyUp = function() {
   core.events.altKeyDown_ = false
 }
 
-Selenium.prototype.doControlKeyDown = function() {
+Selenium.prototype.doControlKeyDown = function () {
   /**
    * Press the control key and hold it down until doControlUp() is called or a new page is loaded.
    *
@@ -1017,7 +1017,7 @@ Selenium.prototype.doControlKeyDown = function() {
   core.events.controlKeyDown_ = true
 }
 
-Selenium.prototype.doControlKeyUp = function() {
+Selenium.prototype.doControlKeyUp = function () {
   /**
    * Release the control key.
    *
@@ -1063,7 +1063,7 @@ function getCoords(_element, coordString) {
   return new goog.math.Coordinate(x, y)
 }
 
-Selenium.prototype.prepareToInteract_ = function(locator) {
+Selenium.prototype.prepareToInteract_ = function (locator) {
   let element = this.browserbot.findElement(locator)
   let rect = element.getBoundingClientRect()
   bot.action.prepareToInteractWith_(
@@ -1073,7 +1073,7 @@ Selenium.prototype.prepareToInteract_ = function(locator) {
   return element.getBoundingClientRect()
 }
 
-Selenium.prototype.doMouseOver = function(locator) {
+Selenium.prototype.doMouseOver = function (locator) {
   /**
    * Simulates a user hovering a mouse over the specified element.
    *
@@ -1088,7 +1088,7 @@ Selenium.prototype.doMouseOver = function(locator) {
   )
 }
 
-Selenium.prototype.doMouseOut = function(locator) {
+Selenium.prototype.doMouseOut = function (locator) {
   /**
    * Simulates a user moving the mouse pointer away from the specified element.
    *
@@ -1098,7 +1098,7 @@ Selenium.prototype.doMouseOut = function(locator) {
   this.browserbot.triggerMouseEvent(element, 'mouseout', true)
 }
 
-Selenium.prototype.doMouseDown = function(locator) {
+Selenium.prototype.doMouseDown = function (locator) {
   /**
    * Simulates a user pressing the left mouse button (without releasing it yet) on
    * the specified element.
@@ -1109,7 +1109,7 @@ Selenium.prototype.doMouseDown = function(locator) {
   this.browserbot.triggerMouseEvent(element, 'mousedown', true)
 }
 
-Selenium.prototype.doMouseDownRight = function(locator) {
+Selenium.prototype.doMouseDownRight = function (locator) {
   /**
    * Simulates a user pressing the right mouse button (without releasing it yet) on
    * the specified element.
@@ -1127,7 +1127,7 @@ Selenium.prototype.doMouseDownRight = function(locator) {
   )
 }
 
-Selenium.prototype.doMouseDownAt = function(locator, coordString) {
+Selenium.prototype.doMouseDownAt = function (locator, coordString) {
   /**
    * Simulates a user pressing the left mouse button (without releasing it yet) at
    * the specified location.
@@ -1148,7 +1148,7 @@ Selenium.prototype.doMouseDownAt = function(locator, coordString) {
   )
 }
 
-Selenium.prototype.doMouseDownRightAt = function(locator, coordString) {
+Selenium.prototype.doMouseDownRightAt = function (locator, coordString) {
   /**
    * Simulates a user pressing the right mouse button (without releasing it yet) at
    * the specified location.
@@ -1170,7 +1170,7 @@ Selenium.prototype.doMouseDownRightAt = function(locator, coordString) {
   )
 }
 
-Selenium.prototype.doMouseUp = function(locator) {
+Selenium.prototype.doMouseUp = function (locator) {
   /**
    * Simulates the event that occurs when the user releases the mouse button (i.e., stops
    * holding the button down) on the specified element.
@@ -1181,7 +1181,7 @@ Selenium.prototype.doMouseUp = function(locator) {
   this.browserbot.triggerMouseEvent(element, 'mouseup', true)
 }
 
-Selenium.prototype.doMouseUpRight = function(locator) {
+Selenium.prototype.doMouseUpRight = function (locator) {
   /**
    * Simulates the event that occurs when the user releases the right mouse button (i.e., stops
    * holding the button down) on the specified element.
@@ -1199,7 +1199,7 @@ Selenium.prototype.doMouseUpRight = function(locator) {
   )
 }
 
-Selenium.prototype.doMouseUpAt = function(locator, coordString) {
+Selenium.prototype.doMouseUpAt = function (locator, coordString) {
   /**
    * Simulates the event that occurs when the user releases the mouse button (i.e., stops
    * holding the button down) at the specified location.
@@ -1220,7 +1220,7 @@ Selenium.prototype.doMouseUpAt = function(locator, coordString) {
   )
 }
 
-Selenium.prototype.doMouseUpRightAt = function(locator, coordString) {
+Selenium.prototype.doMouseUpRightAt = function (locator, coordString) {
   /**
    * Simulates the event that occurs when the user releases the right mouse button (i.e., stops
    * holding the button down) at the specified location.
@@ -1242,7 +1242,7 @@ Selenium.prototype.doMouseUpRightAt = function(locator, coordString) {
   )
 }
 
-Selenium.prototype.doMouseMove = function(locator) {
+Selenium.prototype.doMouseMove = function (locator) {
   /**
    * Simulates a user pressing the mouse button (without releasing it yet) on
    * the specified element.
@@ -1253,7 +1253,7 @@ Selenium.prototype.doMouseMove = function(locator) {
   this.browserbot.triggerMouseEvent(element, 'mousemove', true)
 }
 
-Selenium.prototype.doMouseMoveAt = function(locator, coordString) {
+Selenium.prototype.doMouseMoveAt = function (locator, coordString) {
   /**
    * Simulates a user pressing the mouse button (without releasing it yet) on
    * the specified element.
@@ -1275,7 +1275,7 @@ Selenium.prototype.doMouseMoveAt = function(locator, coordString) {
   )
 }
 
-Selenium.prototype.doType = function(locator, value) {
+Selenium.prototype.doType = function (locator, value) {
   /**
    * Sets the value of an input field, as though you typed it in.
    *
@@ -1310,7 +1310,7 @@ Selenium.prototype.doType = function(locator, value) {
   bot.events.fire(element, bot.events.EventType.CHANGE)
 }
 
-Selenium.prototype.doSendKeys = function(locator, value) {
+Selenium.prototype.doSendKeys = function (locator, value) {
   /**
    * *Experimental* Simulates keystroke events on the specified element, as though you typed the value key-by-key.
    *
@@ -1346,7 +1346,7 @@ Selenium.prototype.doSendKeys = function(locator, value) {
   bot.events.fire(element, bot.events.EventType.CHANGE)
 }
 
-Selenium.prototype.doSetSpeed = function() {
+Selenium.prototype.doSetSpeed = function () {
   /**
    * Set execution speed (i.e., set the millisecond length of a delay which will follow each selenium operation).  By default, there is no such delay, i.e.,
    * the delay is 0 milliseconds.
@@ -1358,7 +1358,7 @@ Selenium.prototype.doSetSpeed = function() {
   )
 }
 
-Selenium.prototype.getSpeed = function() {
+Selenium.prototype.getSpeed = function () {
   /**
    * Get execution speed (i.e., get the millisecond length of the delay following each selenium operation).  By default, there is no such delay, i.e.,
    * the delay is 0 milliseconds.
@@ -1372,7 +1372,7 @@ Selenium.prototype.getSpeed = function() {
   )
 }
 
-Selenium.prototype.findToggleButton = function(locator) {
+Selenium.prototype.findToggleButton = function (locator) {
   let element = this.browserbot.findElement(locator)
   if (element.checked == null) {
     throw new Error('Element ' + locator + ' is not a toggle-button.') // eslint-disable-line no-undef
@@ -1380,7 +1380,7 @@ Selenium.prototype.findToggleButton = function(locator) {
   return element
 }
 
-Selenium.prototype.doCheck = function(locator) {
+Selenium.prototype.doCheck = function (locator) {
   /**
    * Check a toggle-button (checkbox/radio)
    *
@@ -1389,7 +1389,7 @@ Selenium.prototype.doCheck = function(locator) {
   this.findToggleButton(locator).checked = true
 }
 
-Selenium.prototype.doUncheck = function(locator) {
+Selenium.prototype.doUncheck = function (locator) {
   /**
    * Uncheck a toggle-button (checkbox/radio)
    *
@@ -1398,7 +1398,7 @@ Selenium.prototype.doUncheck = function(locator) {
   this.findToggleButton(locator).checked = false
 }
 
-Selenium.prototype.doSelect = function(selectLocator, optionLocator) {
+Selenium.prototype.doSelect = function (selectLocator, optionLocator) {
   /**
    * Select an option from a drop-down using an option locator.
    *
@@ -1458,7 +1458,7 @@ Selenium.prototype.doSelect = function(selectLocator, optionLocator) {
   this.browserbot.selectOption(element, option)
 }
 
-Selenium.prototype.doAddSelection = function(locator, optionLocator) {
+Selenium.prototype.doAddSelection = function (locator, optionLocator) {
   /**
    * Add a selection to the set of selected options in a multi-select element using an option locator.
    *
@@ -1478,7 +1478,7 @@ Selenium.prototype.doAddSelection = function(locator, optionLocator) {
   this.browserbot.addSelection(element, option)
 }
 
-Selenium.prototype.doRemoveSelection = function(locator, optionLocator) {
+Selenium.prototype.doRemoveSelection = function (locator, optionLocator) {
   /**
    * Remove a selection from the set of selected options in a multi-select element using an option locator.
    *
@@ -1499,7 +1499,7 @@ Selenium.prototype.doRemoveSelection = function(locator, optionLocator) {
   this.browserbot.removeSelection(element, option)
 }
 
-Selenium.prototype.doRemoveAllSelections = function(locator) {
+Selenium.prototype.doRemoveAllSelections = function (locator) {
   /**
    * Unselects all of the selected options in a multi-select element.
    *
@@ -1516,7 +1516,7 @@ Selenium.prototype.doRemoveAllSelections = function(locator) {
   }
 }
 
-Selenium.prototype.doSubmit = function(formLocator) {
+Selenium.prototype.doSubmit = function (formLocator) {
   /**
    * Submit the specified form. This is particularly useful for forms without
    * submit buttons, e.g. single-input "Search" forms.
@@ -1534,7 +1534,7 @@ Selenium.prototype.doSubmit = function(formLocator) {
   return bot.action.submit(form)
 }
 
-Selenium.prototype.makePageLoadCondition = function(timeout) {
+Selenium.prototype.makePageLoadCondition = function (timeout) {
   if (timeout == null) {
     timeout = this.defaultTimeout
   }
@@ -1551,7 +1551,7 @@ Selenium.prototype.makePageLoadCondition = function(timeout) {
   )
 }
 
-Selenium.prototype.doOpen = function(url, ignoreResponseCode) {
+Selenium.prototype.doOpen = function (url, ignoreResponseCode) {
   /**
    * Opens an URL in the test frame. This accepts both relative and absolute
    * URLs.
@@ -1581,7 +1581,7 @@ Selenium.prototype.doOpen = function(url, ignoreResponseCode) {
   } // in PI mode, just return "OK"; the server will waitForLoad
 }
 
-Selenium.prototype.doOpenWindow = function(url, windowID) {
+Selenium.prototype.doOpenWindow = function (url, windowID) {
   /**
    * Opens a popup window (if a window with that ID isn't already open).
    * After opening the window, you'll need to select it using the selectWindow
@@ -1597,7 +1597,7 @@ Selenium.prototype.doOpenWindow = function(url, windowID) {
   this.browserbot.openWindow(url, windowID)
 }
 
-Selenium.prototype.doSelectWindow = function(windowID) {
+Selenium.prototype.doSelectWindow = function (windowID) {
   /**
    * Selects a popup window using a window locator; once a popup window has been selected, all
    * commands go to that window. To select the main window again, use null
@@ -1649,7 +1649,7 @@ Selenium.prototype.doSelectWindow = function(windowID) {
   this.browserbot.selectWindow(windowID)
 }
 
-Selenium.prototype.doSelectPopUp = function(windowID) {
+Selenium.prototype.doSelectPopUp = function (windowID) {
   /**
    * Simplifies the process of selecting a popup window (and does not offer
    * functionality beyond what <code>selectWindow()</code> already provides).
@@ -1673,7 +1673,7 @@ Selenium.prototype.doSelectPopUp = function(windowID) {
   this.browserbot.selectPopUp(windowID)
 }
 
-Selenium.prototype.doDeselectPopUp = function() {
+Selenium.prototype.doDeselectPopUp = function () {
   /**
    * Selects the main window. Functionally equivalent to using
    * <code>selectWindow()</code> and specifying no value for
@@ -1682,7 +1682,7 @@ Selenium.prototype.doDeselectPopUp = function() {
   this.browserbot.selectWindow()
 }
 
-Selenium.prototype.doSelectFrame = function(locator) {
+Selenium.prototype.doSelectFrame = function (locator) {
   /**
    * Selects a frame within the current window.  (You may invoke this command
    * multiple times to select nested frames.)  To select the parent frame, use
@@ -1698,7 +1698,7 @@ Selenium.prototype.doSelectFrame = function(locator) {
   this.browserbot.selectFrame(locator)
 }
 
-Selenium.prototype.getWhetherThisFrameMatchFrameExpression = function(
+Selenium.prototype.getWhetherThisFrameMatchFrameExpression = function (
   currentFrameString,
   target
 ) {
@@ -1721,7 +1721,7 @@ Selenium.prototype.getWhetherThisFrameMatchFrameExpression = function(
   )
 }
 
-Selenium.prototype.getWhetherThisWindowMatchWindowExpression = function(
+Selenium.prototype.getWhetherThisWindowMatchWindowExpression = function (
   _currentWindowString,
   target
 ) {
@@ -1748,7 +1748,7 @@ Selenium.prototype.getWhetherThisWindowMatchWindowExpression = function(
   return false
 }
 
-Selenium.prototype.doWaitForPopUp = function(windowID, timeout) {
+Selenium.prototype.doWaitForPopUp = function (windowID, timeout) {
   /**
    * Waits for a popup window to appear and load up.
    *
@@ -1766,7 +1766,7 @@ Selenium.prototype.doWaitForPopUp = function(windowID, timeout) {
   }
   let timeoutTime = getTimeoutTime(timeout)
 
-  let popupLoadedPredicate = function() {
+  let popupLoadedPredicate = function () {
     let targetWindow
     try {
       if (windowID && windowID != 'null') {
@@ -1873,7 +1873,7 @@ Selenium.prototype.doWaitForPopUp.dontCheckAlertsAndConfirms = true
 //this.browserbot.setNextPromptResult(answer);
 //};
 
-Selenium.prototype.doGoBack = function() {
+Selenium.prototype.doGoBack = function () {
   /**
    * Simulates the user clicking the "back" button on their browser.
    *
@@ -1881,7 +1881,7 @@ Selenium.prototype.doGoBack = function() {
   this.browserbot.goBack()
 }
 
-Selenium.prototype.doRefresh = function() {
+Selenium.prototype.doRefresh = function () {
   /**
    * Simulates the user clicking the "Refresh" button on their browser.
    *
@@ -1889,7 +1889,7 @@ Selenium.prototype.doRefresh = function() {
   this.browserbot.refresh()
 }
 
-Selenium.prototype.doClose = function() {
+Selenium.prototype.doClose = function () {
   /**
    * Simulates the user clicking the "close" button in the titlebar of a popup
    * window or tab.
@@ -1897,7 +1897,7 @@ Selenium.prototype.doClose = function() {
   this.browserbot.close()
 }
 
-Selenium.prototype.ensureNoUnhandledPopups = function() {
+Selenium.prototype.ensureNoUnhandledPopups = function () {
   if (this.browserbot.hasAlerts()) {
     throw new SeleniumError(
       'There was an unexpected Alert! [' + this.browserbot.getNextAlert() + ']'
@@ -1906,13 +1906,13 @@ Selenium.prototype.ensureNoUnhandledPopups = function() {
   if (this.browserbot.hasConfirmations()) {
     throw new SeleniumError(
       'There was an unexpected Confirmation! [' +
-        this.browserbot.getNextConfirmation() +
-        ']'
+      this.browserbot.getNextConfirmation() +
+      ']'
     )
   }
 }
 
-Selenium.prototype.isAlertPresent = function() {
+Selenium.prototype.isAlertPresent = function () {
   /**
    * Has an alert occurred?
    *
@@ -1924,7 +1924,7 @@ Selenium.prototype.isAlertPresent = function() {
   return this.browserbot.hasAlerts()
 }
 
-Selenium.prototype.isPromptPresent = function() {
+Selenium.prototype.isPromptPresent = function () {
   /**
    * Has a prompt occurred?
    *
@@ -1936,7 +1936,7 @@ Selenium.prototype.isPromptPresent = function() {
   return this.browserbot.hasPrompts()
 }
 
-Selenium.prototype.isConfirmationPresent = function() {
+Selenium.prototype.isConfirmationPresent = function () {
   /**
    * Has confirm() been called?
    *
@@ -1947,7 +1947,7 @@ Selenium.prototype.isConfirmationPresent = function() {
    */
   return this.browserbot.hasConfirmations()
 }
-Selenium.prototype.getAlert = function() {
+Selenium.prototype.getAlert = function () {
   /**
      * Retrieves the message of a JavaScript alert generated during the previous action, or fail if there were no alerts.
      *
@@ -1971,7 +1971,7 @@ Selenium.prototype.getAlert = function() {
 }
 Selenium.prototype.getAlert.dontCheckAlertsAndConfirms = true
 
-Selenium.prototype.getConfirmation = function() {
+Selenium.prototype.getConfirmation = function () {
   /**
    * Retrieves the message of a JavaScript confirmation dialog generated during
    * the previous action.
@@ -2007,7 +2007,7 @@ Selenium.prototype.getConfirmation = function() {
 }
 Selenium.prototype.getConfirmation.dontCheckAlertsAndConfirms = true
 
-Selenium.prototype.getPrompt = function() {
+Selenium.prototype.getPrompt = function () {
   /**
    * Retrieves the message of a JavaScript question prompt dialog generated during
    * the previous action.
@@ -2030,7 +2030,7 @@ Selenium.prototype.getPrompt = function() {
   return this.browserbot.getNextPrompt()
 }
 
-Selenium.prototype.getLocation = function() {
+Selenium.prototype.getLocation = function () {
   /** Gets the absolute URL of the current page.
    *
    * @return string the absolute URL of the current page
@@ -2038,7 +2038,7 @@ Selenium.prototype.getLocation = function() {
   return this.browserbot.getCurrentWindow().location.href
 }
 
-Selenium.prototype.getTitle = function() {
+Selenium.prototype.getTitle = function () {
   /** Gets the title of the current page.
    *
    * @return string the title of the current page
@@ -2046,7 +2046,7 @@ Selenium.prototype.getTitle = function() {
   return this.browserbot.getTitle()
 }
 
-Selenium.prototype.getBodyText = function() {
+Selenium.prototype.getBodyText = function () {
   /**
    * Gets the entire text of the page.
    * @return string the entire text of the page
@@ -2054,7 +2054,7 @@ Selenium.prototype.getBodyText = function() {
   return this.browserbot.bodyText()
 }
 
-Selenium.prototype.getValue = function(locator) {
+Selenium.prototype.getValue = function (locator) {
   /**
    * Gets the (whitespace-trimmed) value of an input field (or anything else with a value parameter).
    * For checkbox/radio elements, the value will be "on" or "off" depending on
@@ -2067,7 +2067,7 @@ Selenium.prototype.getValue = function(locator) {
   return element.value.trim()
 }
 
-Selenium.prototype.getText = function(locator) {
+Selenium.prototype.getText = function (locator) {
   /**
    * Gets the text of an element. This works for any element that contains
    * text. This command uses either the textContent (Mozilla-like browsers) or
@@ -2081,7 +2081,7 @@ Selenium.prototype.getText = function(locator) {
   return bot.dom.getVisibleText(element).trim()
 }
 
-Selenium.prototype.getEval = function(script) {
+Selenium.prototype.getEval = function (script) {
   /** Gets the result of evaluating the specified JavaScript snippet.  The snippet may
    * have multiple lines, but only the result of the last line will be returned.
    *
@@ -2107,7 +2107,7 @@ Selenium.prototype.getEval = function(script) {
   }
 }
 
-Selenium.prototype.isChecked = function(locator) {
+Selenium.prototype.isChecked = function (locator) {
   /**
    * Gets whether a toggle-button (checkbox/radio) is checked.  Fails if the specified element doesn't exist or isn't a toggle-button.
    * @param locator an <a href="#locators">element locator</a> pointing to a checkbox or radio button
@@ -2120,7 +2120,7 @@ Selenium.prototype.isChecked = function(locator) {
   return element.checked
 }
 
-Selenium.prototype.getTable = function(tableCellAddress) {
+Selenium.prototype.getTable = function (tableCellAddress) {
   /**
    * Gets the text from a cell of a table. The cellAddress syntax
    * tableLocator.row.column, where row and column start at 0.
@@ -2154,10 +2154,10 @@ Selenium.prototype.getTable = function(tableCellAddress) {
     // eslint-disable-next-line no-undef
     Assert.fail(
       'Cannot access column ' +
-        col +
-        ' - table row has ' +
-        table.rows[row].cells.length +
-        ' columns'
+      col +
+      ' - table row has ' +
+      table.rows[row].cells.length +
+      ' columns'
     )
   } else {
     let actualContent = bot.dom.getVisibleText(table.rows[row].cells[col])
@@ -2166,7 +2166,7 @@ Selenium.prototype.getTable = function(tableCellAddress) {
   return null
 }
 
-Selenium.prototype.getSelectedLabels = function(selectLocator) {
+Selenium.prototype.getSelectedLabels = function (selectLocator) {
   /** Gets all option labels (visible text) for selected options in the specified select or multi-select element.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2175,7 +2175,7 @@ Selenium.prototype.getSelectedLabels = function(selectLocator) {
   return this.findSelectedOptionProperties(selectLocator, 'text')
 }
 
-Selenium.prototype.getSelectedLabel = function(selectLocator) {
+Selenium.prototype.getSelectedLabel = function (selectLocator) {
   /** Gets option label (visible text) for selected option in the specified select element.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2184,7 +2184,7 @@ Selenium.prototype.getSelectedLabel = function(selectLocator) {
   return this.findSelectedOptionProperty(selectLocator, 'text')
 }
 
-Selenium.prototype.getSelectedValues = function(selectLocator) {
+Selenium.prototype.getSelectedValues = function (selectLocator) {
   /** Gets all option values (value attributes) for selected options in the specified select or multi-select element.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2193,7 +2193,7 @@ Selenium.prototype.getSelectedValues = function(selectLocator) {
   return this.findSelectedOptionProperties(selectLocator, 'value')
 }
 
-Selenium.prototype.getSelectedValue = function(selectLocator) {
+Selenium.prototype.getSelectedValue = function (selectLocator) {
   /** Gets option value (value attribute) for selected option in the specified select element.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2202,7 +2202,7 @@ Selenium.prototype.getSelectedValue = function(selectLocator) {
   return this.findSelectedOptionProperty(selectLocator, 'value')
 }
 
-Selenium.prototype.getSelectedIndexes = function(selectLocator) {
+Selenium.prototype.getSelectedIndexes = function (selectLocator) {
   /** Gets all option indexes (option number, starting at 0) for selected options in the specified select or multi-select element.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2211,7 +2211,7 @@ Selenium.prototype.getSelectedIndexes = function(selectLocator) {
   return this.findSelectedOptionProperties(selectLocator, 'index')
 }
 
-Selenium.prototype.getSelectedIndex = function(selectLocator) {
+Selenium.prototype.getSelectedIndex = function (selectLocator) {
   /** Gets option index (option number, starting at 0) for selected option in the specified select element.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2220,7 +2220,7 @@ Selenium.prototype.getSelectedIndex = function(selectLocator) {
   return this.findSelectedOptionProperty(selectLocator, 'index')
 }
 
-Selenium.prototype.getSelectedIds = function(selectLocator) {
+Selenium.prototype.getSelectedIds = function (selectLocator) {
   /** Gets all option element IDs for selected options in the specified select or multi-select element.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2229,7 +2229,7 @@ Selenium.prototype.getSelectedIds = function(selectLocator) {
   return this.findSelectedOptionProperties(selectLocator, 'id')
 }
 
-Selenium.prototype.getSelectedId = function(selectLocator) {
+Selenium.prototype.getSelectedId = function (selectLocator) {
   /** Gets option element ID for selected option in the specified select element.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2238,7 +2238,7 @@ Selenium.prototype.getSelectedId = function(selectLocator) {
   return this.findSelectedOptionProperty(selectLocator, 'id')
 }
 
-Selenium.prototype.isSomethingSelected = function(selectLocator) {
+Selenium.prototype.isSomethingSelected = function (selectLocator) {
   /** Determines whether some option in a drop-down menu is selected.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2259,7 +2259,7 @@ Selenium.prototype.isSomethingSelected = function(selectLocator) {
   return false
 }
 
-Selenium.prototype.findSelectedOptionProperties = function(locator, property) {
+Selenium.prototype.findSelectedOptionProperties = function (locator, property) {
   let element = this.browserbot.findElement(locator)
   if (!('options' in element)) {
     throw new SeleniumError(
@@ -2279,7 +2279,7 @@ Selenium.prototype.findSelectedOptionProperties = function(locator, property) {
   return selectedOptions
 }
 
-Selenium.prototype.findSelectedOptionProperty = function(locator, property) {
+Selenium.prototype.findSelectedOptionProperty = function (locator, property) {
   let selectedOptions = this.findSelectedOptionProperties(locator, property)
   if (selectedOptions.length > 1) {
     Assert.fail('More than one selected option!') // eslint-disable-line no-undef
@@ -2287,7 +2287,7 @@ Selenium.prototype.findSelectedOptionProperty = function(locator, property) {
   return selectedOptions[0]
 }
 
-Selenium.prototype.getSelectOptions = function(selectLocator) {
+Selenium.prototype.getSelectOptions = function (selectLocator) {
   /** Gets all option labels in the specified select drop-down.
    *
    * @param selectLocator an <a href="#locators">element locator</a> identifying a drop-down menu
@@ -2305,7 +2305,7 @@ Selenium.prototype.getSelectOptions = function(selectLocator) {
   return selectOptions
 }
 
-Selenium.prototype.getAttribute = function(attributeLocator) {
+Selenium.prototype.getAttribute = function (attributeLocator) {
   /**
    * Gets the value of an element attribute. The value of the attribute may
    * differ across browsers (this is the case for the "style" attribute, for
@@ -2323,7 +2323,7 @@ Selenium.prototype.getAttribute = function(attributeLocator) {
   return result
 }
 
-Selenium.prototype.isTextPresent = function(pattern) {
+Selenium.prototype.isTextPresent = function (pattern) {
   /**
    * Verifies that the specified text pattern appears somewhere on the rendered page shown to the user.
    * @param pattern a <a href="#patterns">pattern</a> to match with the text of the page
@@ -2348,7 +2348,7 @@ function isElementNotPresent(locator) {
   return !this.isElementPresent(locator)
 }
 
-Selenium.prototype.isElementPresent = function(locator) {
+Selenium.prototype.isElementPresent = function (locator) {
   /**
    * Verifies that the specified element is somewhere on the page.
    * @param locator an <a href="#locators">element locator</a>
@@ -2381,7 +2381,7 @@ function isDisplayed(locator) {
   }
 }
 
-Selenium.prototype.isVisible = function(locator) {
+Selenium.prototype.isVisible = function (locator) {
   /**
    * Determines if the specified element is visible. An
    * element can be rendered invisible by setting the CSS "visibility"
@@ -2411,7 +2411,7 @@ Selenium.prototype.isVisible = function(locator) {
   return visibility != 'hidden' && _isDisplayed
 }
 
-Selenium.prototype.findEffectiveStyleProperty = function(element, property) {
+Selenium.prototype.findEffectiveStyleProperty = function (element, property) {
   let effectiveStyle = this.findEffectiveStyle(element)
   let propertyValue = effectiveStyle[property]
   if (propertyValue == 'inherit' && element.parentNode.style) {
@@ -2420,7 +2420,7 @@ Selenium.prototype.findEffectiveStyleProperty = function(element, property) {
   return propertyValue
 }
 
-Selenium.prototype._isDisplayed = function(element) {
+Selenium.prototype._isDisplayed = function (element) {
   let display = this.findEffectiveStyleProperty(element, 'display')
   if (display == 'none') return false
   if (element.parentNode.style) {
@@ -2429,7 +2429,7 @@ Selenium.prototype._isDisplayed = function(element) {
   return true
 }
 
-Selenium.prototype.findEffectiveStyle = function(element) {
+Selenium.prototype.findEffectiveStyle = function (element) {
   if (element.style == undefined) {
     return undefined // not a styled element
   }
@@ -2474,7 +2474,7 @@ function isNotEditable(locator) {
   }
 }
 
-Selenium.prototype.isEditable = function(locator) {
+Selenium.prototype.isEditable = function (locator) {
   /**
    * Determines whether the specified input element is editable, ie hasn't been disabled.
    * This method will fail if the specified element isn't an input element.
@@ -2514,7 +2514,7 @@ function isText(locator, text) {
   }
 }
 
-Selenium.prototype.isText = function(locator, text) {
+Selenium.prototype.isText = function (locator, text) {
   /**
    * Determines whether the specified element text value matches the parameter
    *
@@ -2527,7 +2527,7 @@ Selenium.prototype.isText = function(locator, text) {
   return elementText === text
 }
 
-Selenium.prototype.getAllButtons = function() {
+Selenium.prototype.getAllButtons = function () {
   /** Returns the IDs of all buttons on the page.
    *
    * <p>If a given button has no ID, it will appear as "" in this array.</p>
@@ -2537,7 +2537,7 @@ Selenium.prototype.getAllButtons = function() {
   return this.browserbot.getAllButtons()
 }
 
-Selenium.prototype.getAllLinks = function() {
+Selenium.prototype.getAllLinks = function () {
   /** Returns the IDs of all links on the page.
    *
    * <p>If a given link has no ID, it will appear as "" in this array.</p>
@@ -2547,7 +2547,7 @@ Selenium.prototype.getAllLinks = function() {
   return this.browserbot.getAllLinks()
 }
 
-Selenium.prototype.getAllFields = function() {
+Selenium.prototype.getAllFields = function () {
   /** Returns the IDs of all input fields on the page.
    *
    * <p>If a given field has no ID, it will appear as "" in this array.</p>
@@ -2557,7 +2557,7 @@ Selenium.prototype.getAllFields = function() {
   return this.browserbot.getAllFields()
 }
 
-Selenium.prototype.doSetMouseSpeed = function(pixels) {
+Selenium.prototype.doSetMouseSpeed = function (pixels) {
   /** Configure the number of pixels between "mousemove" events during dragAndDrop commands (default=10).
    * <p>Setting this value to 0 means that we'll send a "mousemove" event to every single pixel
    * in between the start location and the end location; that can be very slow, and may
@@ -2575,7 +2575,7 @@ Selenium.prototype.doSetMouseSpeed = function(pixels) {
   }
 }
 
-Selenium.prototype.getMouseSpeed = function() {
+Selenium.prototype.getMouseSpeed = function () {
   /** Returns the number of pixels between "mousemove" events during dragAndDrop commands (default=10).
    *
    * @return number the number of pixels between "mousemove" events during dragAndDrop commands (default=10)
@@ -2583,7 +2583,7 @@ Selenium.prototype.getMouseSpeed = function() {
   return this.mouseSpeed
 }
 
-Selenium.prototype.doDragAndDrop = function(locator, movementsString) {
+Selenium.prototype.doDragAndDrop = function (locator, movementsString) {
   /** Drags an element a certain distance and then drops it
    * @param locator an element locator
    * @param movementsString offset in pixels from the current location to which the element should be moved, e.g., "+70,-300"
@@ -2603,7 +2603,7 @@ Selenium.prototype.doDragAndDrop = function(locator, movementsString) {
     clientStartY + movementY < 0 ? 0 : clientStartY + movementY
 
   let mouseSpeed = this.mouseSpeed
-  let move = function(current, dest) {
+  let move = function (current, dest) {
     if (current == dest) return current
     if (Math.abs(current - dest) < mouseSpeed) return dest
     return current < dest ? current + mouseSpeed : current - mouseSpeed
@@ -2654,7 +2654,7 @@ Selenium.prototype.doDragAndDrop = function(locator, movementsString) {
   )
 }
 
-Selenium.prototype.doDragAndDropToObject = function(
+Selenium.prototype.doDragAndDropToObject = function (
   locatorOfObjectToBeDragged,
   locatorOfDragDestinationObject
 ) {
@@ -2695,14 +2695,14 @@ Selenium.prototype.doDragAndDropToObject = function(
   }
 }
 
-Selenium.prototype.doWindowFocus = function() {
+Selenium.prototype.doWindowFocus = function () {
   /** Gives focus to the currently selected window
    *
    */
   this.browserbot.getCurrentWindow().focus()
 }
 
-Selenium.prototype.doWindowMaximize = function() {
+Selenium.prototype.doWindowMaximize = function () {
   /** Resize currently selected window to take up the entire screen
    *
    */
@@ -2721,7 +2721,7 @@ Selenium.prototype.doWindowMaximize = function() {
   }
 }
 
-Selenium.prototype.getHtmlSource = function() {
+Selenium.prototype.getHtmlSource = function () {
   /** Returns the entire HTML source between the opening and
    * closing "html" tags.
    *
@@ -2730,7 +2730,7 @@ Selenium.prototype.getHtmlSource = function() {
   return this.browserbot.getDocument().getElementsByTagName('html')[0].innerHTML
 }
 
-Selenium.prototype.doSetCursorPosition = function(locator, position) {
+Selenium.prototype.doSetCursorPosition = function (locator, position) {
   /**
    * Moves the text cursor to the specified position in the given input element or textarea.
    * This method will fail if the specified element isn't an input element or textarea.
@@ -2759,7 +2759,7 @@ Selenium.prototype.doSetCursorPosition = function(locator, position) {
   }
 }
 
-Selenium.prototype.getElementIndex = function(locator) {
+Selenium.prototype.getElementIndex = function (locator) {
   /**
    * Get the relative index of an element to its parent (starting from 0). The comment node and empty text node
    * will be ignored.
@@ -2779,7 +2779,7 @@ Selenium.prototype.getElementIndex = function(locator) {
   return index
 }
 
-Selenium.prototype.isOrdered = function(locator1, locator2) {
+Selenium.prototype.isOrdered = function (locator1, locator2) {
   /**
    * Check if these two elements have same parent and are ordered siblings in the DOM. Two same elements will
    * not be considered ordered.
@@ -2802,13 +2802,13 @@ Selenium.prototype.isOrdered = function(locator1, locator2) {
   return false
 }
 
-Selenium.prototype._isCommentOrEmptyTextNode = function(node) {
+Selenium.prototype._isCommentOrEmptyTextNode = function (node) {
   return (
     node.nodeType == 8 || (node.nodeType == 3 && !/[^\t\n\r ]/.test(node.data))
   )
 }
 
-Selenium.prototype.getElementPositionLeft = function(locator) {
+Selenium.prototype.getElementPositionLeft = function (locator) {
   /**
    * Retrieves the horizontal position of an element
    *
@@ -2849,7 +2849,7 @@ Selenium.prototype.getElementPositionLeft = function(locator) {
   return x
 }
 
-Selenium.prototype.getElementPositionTop = function(locator) {
+Selenium.prototype.getElementPositionTop = function (locator) {
   /**
    * Retrieves the vertical position of an element
    *
@@ -2904,7 +2904,7 @@ Selenium.prototype.getElementPositionTop = function(locator) {
   return y
 }
 
-Selenium.prototype.getElementWidth = function(locator) {
+Selenium.prototype.getElementWidth = function (locator) {
   /**
    * Retrieves the width of an element
    *
@@ -2915,7 +2915,7 @@ Selenium.prototype.getElementWidth = function(locator) {
   return element.offsetWidth
 }
 
-Selenium.prototype.getElementHeight = function(locator) {
+Selenium.prototype.getElementHeight = function (locator) {
   /**
    * Retrieves the height of an element
    *
@@ -2926,7 +2926,7 @@ Selenium.prototype.getElementHeight = function(locator) {
   return element.offsetHeight
 }
 
-Selenium.prototype.getCursorPosition = function(locator) {
+Selenium.prototype.getCursorPosition = function (locator) {
   /**
    * Retrieves the text cursor position in the given input element or textarea; beware, this may not work perfectly on all browsers.
    *
@@ -2968,7 +2968,7 @@ Selenium.prototype.getCursorPosition = function(locator) {
   throw new Error("Couldn't detect cursor position on this browser!")
 }
 
-Selenium.prototype.getExpression = function(expression) {
+Selenium.prototype.getExpression = function (expression) {
   /**
    * Returns the specified expression.
    *
@@ -2981,7 +2981,7 @@ Selenium.prototype.getExpression = function(expression) {
   return expression
 }
 
-Selenium.prototype.getXpathCount = function(xpath) {
+Selenium.prototype.getXpathCount = function (xpath) {
   /**
    * Returns the number of nodes that match the specified xpath, eg. "//table" would give
    * the number of tables.
@@ -2996,7 +2996,7 @@ Selenium.prototype.getXpathCount = function(xpath) {
   return result
 }
 
-Selenium.prototype.getCssCount = function(css) {
+Selenium.prototype.getCssCount = function (css) {
   /**
    * Returns the number of nodes that match the specified css selector, eg. "css=table" would give
    * the number of tables.
@@ -3011,7 +3011,7 @@ Selenium.prototype.getCssCount = function(css) {
   return result
 }
 
-Selenium.prototype.doAssignId = function(locator, identifier) {
+Selenium.prototype.doAssignId = function (locator, identifier) {
   /**
    * Temporarily sets the "id" attribute of the specified element, so you can locate it in the future
    * using its ID rather than a slow/complicated XPath.  This ID will disappear once the page is
@@ -3023,7 +3023,7 @@ Selenium.prototype.doAssignId = function(locator, identifier) {
   element.id = identifier
 }
 
-Selenium.prototype.doAllowNativeXpath = function(allow) {
+Selenium.prototype.doAllowNativeXpath = function (allow) {
   /**
    * Specifies whether Selenium should use the native in-browser implementation
    * of XPath (if any native version is available); if you pass "false" to
@@ -3040,7 +3040,7 @@ Selenium.prototype.doAllowNativeXpath = function(allow) {
   this.browserbot.setAllowNativeXPath(allow)
 }
 
-Selenium.prototype.doIgnoreAttributesWithoutValue = function(ignore) {
+Selenium.prototype.doIgnoreAttributesWithoutValue = function (ignore) {
   /**
    * Specifies whether Selenium will ignore xpath attributes that have no
    * value, i.e. are the empty string, when using the non-native xpath
@@ -3062,7 +3062,7 @@ Selenium.prototype.doIgnoreAttributesWithoutValue = function(ignore) {
   this.browserbot.setIgnoreAttributesWithoutValue(ignore)
 }
 
-Selenium.prototype.doWaitForCondition = function(script, timeout) {
+Selenium.prototype.doWaitForCondition = function (script, timeout) {
   /**
    * Runs the specified JavaScript snippet repeatedly until it evaluates to "true".
    * The snippet may have multiple lines, but only the result of the last line
@@ -3076,14 +3076,14 @@ Selenium.prototype.doWaitForCondition = function(script, timeout) {
    * @param timeout a timeout in milliseconds, after which this command will return with an error
    */
 
-  return Selenium.decorateFunctionWithTimeout(function() {
+  return Selenium.decorateFunctionWithTimeout(function () {
     return this.eval(script)
   }, timeout)
 }
 
 Selenium.prototype.doWaitForCondition.dontCheckAlertsAndConfirms = true
 
-Selenium.prototype.doSetTimeout = function(timeout) {
+Selenium.prototype.doSetTimeout = function (timeout) {
   /**
    * Specifies the amount of time that Selenium will wait for actions to complete.
    *
@@ -3097,7 +3097,7 @@ Selenium.prototype.doSetTimeout = function(timeout) {
   this.defaultTimeout = timeout
 }
 
-Selenium.prototype.doWaitForPageToLoad = function(timeout) {
+Selenium.prototype.doWaitForPageToLoad = function (timeout) {
   /**
    * Waits for a new page to load.
    *
@@ -3116,7 +3116,7 @@ Selenium.prototype.doWaitForPageToLoad = function(timeout) {
   }
 }
 
-Selenium.prototype.doWaitForFrameToLoad = function(_frameAddress, timeout) {
+Selenium.prototype.doWaitForFrameToLoad = function (_frameAddress, timeout) {
   /**
    * Waits for a new frame to load.
    *
@@ -3134,11 +3134,11 @@ Selenium.prototype.doWaitForFrameToLoad = function(_frameAddress, timeout) {
   }
 }
 
-Selenium.prototype._isNewPageLoaded = function() {
+Selenium.prototype._isNewPageLoaded = function () {
   return this.browserbot.isNewPageLoaded()
 }
 
-Selenium.prototype._abortXhrRequest = function() {
+Selenium.prototype._abortXhrRequest = function () {
   return this.browserbot.abortXhrRequest()
 }
 
@@ -3148,7 +3148,7 @@ Selenium.prototype.doWaitForPageToLoad.dontCheckAlertsAndConfirms = true
  * Evaluate a parameter, performing JavaScript evaluation and variable substitution.
  * If the string matches the pattern "javascript{ ... }", evaluate the string between the braces.
  */
-Selenium.prototype.preprocessParameter = function(value) {
+Selenium.prototype.preprocessParameter = function (value) {
   if (!value.script) {
     // only for non-scripts
     let match = value.match(/^javascript\{((.|\r?\n)+)\}$/)
@@ -3167,7 +3167,7 @@ Selenium.prototype.preprocessParameter = function(value) {
   return value
 }
 
-Selenium.prototype.replaceKeys = function(str) {
+Selenium.prototype.replaceKeys = function (str) {
   let keys = []
   let match = str.match(/\$\{\w+\}/g)
   if (!match) {
@@ -3207,7 +3207,7 @@ Selenium.prototype.replaceKeys = function(str) {
   return keys
 }
 
-Selenium.prototype.getCookie = function() {
+Selenium.prototype.getCookie = function () {
   /**
    * Return all cookies of the current page under test.
    *
@@ -3217,7 +3217,7 @@ Selenium.prototype.getCookie = function() {
   return doc.cookie
 }
 
-Selenium.prototype.getCookieByName = function(name) {
+Selenium.prototype.getCookieByName = function (name) {
   /**
    * Returns the value of the cookie with the specified name, or throws an error if the cookie is not present.
    * @param name the name of the cookie
@@ -3230,7 +3230,7 @@ Selenium.prototype.getCookieByName = function(name) {
   return v
 }
 
-Selenium.prototype.isCookiePresent = function(name) {
+Selenium.prototype.isCookiePresent = function (name) {
   /**
    * Returns true if a cookie with the specified name is present, or false otherwise.
    * @param name the name of the cookie
@@ -3241,7 +3241,7 @@ Selenium.prototype.isCookiePresent = function(name) {
   return !absent
 }
 
-Selenium.prototype.doCreateCookie = function(nameValuePair, optionsString) {
+Selenium.prototype.doCreateCookie = function (nameValuePair, optionsString) {
   /**
    * Create a new cookie whose path and domain are same with those of current page
    * under test, unless you specified a path for this cookie explicitly.
@@ -3285,7 +3285,7 @@ Selenium.prototype.doCreateCookie = function(nameValuePair, optionsString) {
   this.browserbot.getDocument().cookie = cookie
 }
 
-Selenium.prototype.doDeleteCookie = function(name, optionsString) {
+Selenium.prototype.doDeleteCookie = function (name, optionsString) {
   /**
    * Delete a named cookie with specified path and domain.  Be careful; to delete a cookie, you
    * need to delete it using the exact same path and domain that were used to create the cookie.
@@ -3348,7 +3348,7 @@ Selenium.prototype.doDeleteCookie = function(name, optionsString) {
   }
 }
 
-Selenium.prototype.doDeleteAllVisibleCookies = function() {
+Selenium.prototype.doDeleteAllVisibleCookies = function () {
   /** Calls deleteCookie with recurse=true on all cookies visible to the current page.
    * As noted on the documentation for deleteCookie, recurse=true can be much slower
    * than simply deleting the cookies using a known domain/path.
@@ -3382,7 +3382,7 @@ Selenium.prototype.doDeleteAllVisibleCookies = function() {
     //LOG.setLogLevelThreshold(logLevel);
 }*/
 
-Selenium.prototype.doExecuteScript = function(script, varName) {
+Selenium.prototype.doExecuteScript = function (script, varName) {
   const value = this.eval(script.script, script.argv)
   if (value && value.constructor.name === 'Promise') {
     throw new Error('Expected sync operation, instead received Promise')
@@ -3392,12 +3392,11 @@ Selenium.prototype.doExecuteScript = function(script, varName) {
   }
 }
 
-Selenium.prototype.doExecuteAsyncScript = function(script, varName) {
+Selenium.prototype.doExecuteAsyncScript = function (script, varName) {
   const value = this.eval(script.script, script.argv)
   if (value && value.constructor.name !== 'Promise') {
     throw new Error(
-      `Expected async operation, instead received ${
-        value ? value.constructor.name : value
+      `Expected async operation, instead received ${value ? value.constructor.name : value
       }`
     )
   }
@@ -3408,7 +3407,7 @@ Selenium.prototype.doExecuteAsyncScript = function(script, varName) {
   })
 }
 
-Selenium.prototype.doRunScript = function(script) {
+Selenium.prototype.doRunScript = function (script) {
   /**
    * Creates a new "script" tag in the body of the current test window, and
    * adds the specified text into the body of the command.  Scripts run in
@@ -3422,7 +3421,7 @@ Selenium.prototype.doRunScript = function(script) {
   this.eval(script.script, script.argv)
 }
 
-Selenium.prototype.doRollup = function(rollupName, kwargs) {
+Selenium.prototype.doRollup = function (rollupName, kwargs) {
   /**
    * Executes a command rollup, which is a series of commands with a unique
    * name, and optionally arguments that control the generation of the set of
@@ -3439,12 +3438,12 @@ Selenium.prototype.doRollup = function(rollupName, kwargs) {
   // occurred), we'll restore them to their original values.
   let loop = currentTest || htmlTestRunner.currentTest // eslint-disable-line no-undef
   let backupManager = {
-    backup: function() {
+    backup: function () {
       for (let item in this.data) {
         this.data[item] = loop[item]
       }
     },
-    restore: function() {
+    restore: function () {
       for (let item in this.data) {
         loop[item] = this.data[item]
       }
@@ -3469,15 +3468,15 @@ Selenium.prototype.doRollup = function(rollupName, kwargs) {
   try {
     backupManager.backup()
     loop.requiresCallBack = false
-    loop.commandStarted = function() {}
-    loop.nextCommand = function() {
+    loop.commandStarted = function () { }
+    loop.nextCommand = function () {
       if (this.pendingRollupCommands.length == 0) {
         return null
       }
       let command = this.pendingRollupCommands.shift()
       return command
     }
-    loop.commandComplete = function(result) {
+    loop.commandComplete = function (result) {
       if (result.failed) {
         this.rollupFailed = true
         this.rollupFailureMessages.push(result.failureMessage)
@@ -3493,7 +3492,7 @@ Selenium.prototype.doRollup = function(rollupName, kwargs) {
         this.commandComplete(result)
       }
     }
-    loop.commandError = function(errorMessage) {
+    loop.commandError = function (errorMessage) {
       //LOG.info('Rollup execution complete: bombed!');
       backupManager.restore()
       this.commandError(errorMessage)
@@ -3508,7 +3507,7 @@ Selenium.prototype.doRollup = function(rollupName, kwargs) {
   }
 }
 
-Selenium.prototype.doAddScript = function(scriptContent, scriptTagId) {
+Selenium.prototype.doAddScript = function (scriptContent, scriptTagId) {
   /**
    * Loads script content into a new script tag in the Selenium document. This
    * differs from the runScript command in that runScript adds the script tag
@@ -3551,7 +3550,7 @@ Selenium.prototype.doAddScript = function(scriptContent, scriptTagId) {
   head.appendChild(script)
 }
 
-Selenium.prototype.doRemoveScript = function(scriptTagId) {
+Selenium.prototype.doRemoveScript = function (scriptTagId) {
   /**
    * Removes a script tag from the Selenium document identified by the given
    * id. Does nothing if the referenced tag doesn't exist.
@@ -3565,7 +3564,7 @@ Selenium.prototype.doRemoveScript = function(scriptTagId) {
   }
 }
 
-Selenium.prototype.doUseXpathLibrary = function(libraryName) {
+Selenium.prototype.doUseXpathLibrary = function (libraryName) {
   /**
    * Allows choice of one of the available libraries.
    * @param libraryName name of the desired library
@@ -3602,9 +3601,9 @@ Selenium.prototype.doUseXpathLibrary = function(libraryName) {
  *     id=<exp>     (OptionLocatorById)
  *     <exp> (default is OptionLocatorByLabel).
  */
-function OptionLocatorFactory() {}
+function OptionLocatorFactory() { }
 
-OptionLocatorFactory.prototype.fromLocatorString = function(locatorString) {
+OptionLocatorFactory.prototype.fromLocatorString = function (locatorString) {
   let locatorType = 'label'
   let locatorValue = locatorString
   // If there is a locator prefix, use the specified strategy
@@ -3628,7 +3627,7 @@ OptionLocatorFactory.prototype.fromLocatorString = function(locatorString) {
  * with "OptionLocatorBy".
  * TODO: Consider using the term "Option Specifier" instead of "Option Locator".
  */
-OptionLocatorFactory.prototype.registerOptionLocators = function() {
+OptionLocatorFactory.prototype.registerOptionLocators = function () {
   this.optionLocators = {}
   for (let functionName in this) {
     let result = /OptionLocatorBy([A-Z].+)$/.exec(functionName)
@@ -3642,10 +3641,10 @@ OptionLocatorFactory.prototype.registerOptionLocators = function() {
 /**
  *  OptionLocator for options identified by their labels.
  */
-OptionLocatorFactory.prototype.OptionLocatorByLabel = function(label) {
+OptionLocatorFactory.prototype.OptionLocatorByLabel = function (label) {
   this.label = label
   this.labelMatcher = new PatternMatcher(this.label)
-  this.findOption = function(element) {
+  this.findOption = function (element) {
     for (let i = 0; i < element.options.length; i++) {
       if (this.labelMatcher.matches(element.options[i].text)) {
         return element.options[i]
@@ -3654,7 +3653,7 @@ OptionLocatorFactory.prototype.OptionLocatorByLabel = function(label) {
     throw new SeleniumError("Option with label '" + this.label + "' not found")
   }
 
-  this.assertSelected = function(element) {
+  this.assertSelected = function (element) {
     let selectedLabel = element.options[element.selectedIndex].text
     Assert.matches(this.label, selectedLabel) // eslint-disable-line no-undef
   }
@@ -3663,10 +3662,10 @@ OptionLocatorFactory.prototype.OptionLocatorByLabel = function(label) {
 /**
  *  OptionLocator for options identified by their values.
  */
-OptionLocatorFactory.prototype.OptionLocatorByValue = function(value) {
+OptionLocatorFactory.prototype.OptionLocatorByValue = function (value) {
   this.value = value
   this.valueMatcher = new PatternMatcher(this.value)
-  this.findOption = function(element) {
+  this.findOption = function (element) {
     for (let i = 0; i < element.options.length; i++) {
       if (this.valueMatcher.matches(element.options[i].value)) {
         return element.options[i]
@@ -3675,7 +3674,7 @@ OptionLocatorFactory.prototype.OptionLocatorByValue = function(value) {
     throw new SeleniumError("Option with value '" + this.value + "' not found")
   }
 
-  this.assertSelected = function(element) {
+  this.assertSelected = function (element) {
     let selectedValue = element.options[element.selectedIndex].value
     Assert.matches(this.value, selectedValue) // eslint-disable-line no-undef
   }
@@ -3684,24 +3683,24 @@ OptionLocatorFactory.prototype.OptionLocatorByValue = function(value) {
 /**
  *  OptionLocator for options identified by their index.
  */
-OptionLocatorFactory.prototype.OptionLocatorByIndex = function(index) {
+OptionLocatorFactory.prototype.OptionLocatorByIndex = function (index) {
   this.index = Number(index)
   if (isNaN(this.index) || this.index < 0) {
     throw new SeleniumError('Illegal Index: ' + index)
   }
 
-  this.findOption = function(element) {
+  this.findOption = function (element) {
     if (element.options.length <= this.index) {
       throw new SeleniumError(
         'Index out of range.  Only ' +
-          element.options.length +
-          ' options available'
+        element.options.length +
+        ' options available'
       )
     }
     return element.options[this.index]
   }
 
-  this.assertSelected = function(element) {
+  this.assertSelected = function (element) {
     Assert.equals(this.index, element.selectedIndex) // eslint-disable-line no-undef
   }
 }
@@ -3709,10 +3708,10 @@ OptionLocatorFactory.prototype.OptionLocatorByIndex = function(index) {
 /**
  *  OptionLocator for options identified by their id.
  */
-OptionLocatorFactory.prototype.OptionLocatorById = function(id) {
+OptionLocatorFactory.prototype.OptionLocatorById = function (id) {
   this.id = id
   this.idMatcher = new PatternMatcher(this.id)
-  this.findOption = function(element) {
+  this.findOption = function (element) {
     for (let i = 0; i < element.options.length; i++) {
       if (this.idMatcher.matches(element.options[i].id)) {
         return element.options[i]
@@ -3721,14 +3720,14 @@ OptionLocatorFactory.prototype.OptionLocatorById = function(id) {
     throw new SeleniumError("Option with id '" + this.id + "' not found")
   }
 
-  this.assertSelected = function(element) {
+  this.assertSelected = function (element) {
     let selectedId = element.options[element.selectedIndex].id
     Assert.matches(this.id, selectedId) // eslint-disable-line no-undef
   }
 }
 
 //EditContentExt, Lin Yun Wen, SELAB, CSIE, NCKU, 2016/11/17
-Selenium.prototype.doEditContent = function(locator, value) {
+Selenium.prototype.doEditContent = function (locator, value) {
   /**
    *to set text in the element which's conentEditable attribute is true
    *@param locator an element locator
@@ -3747,16 +3746,16 @@ Selenium.prototype.doEditContent = function(locator, value) {
 }
 
 // Modified prompt by SideeX comitters (Copyright 2017)
-Selenium.prototype.doChooseCancelOnNextPrompt = function() {
+Selenium.prototype.doChooseCancelOnNextPrompt = function () {
   return this.browserbot.cancelNextPrompt()
 }
 
-Selenium.prototype.doAnswerOnNextPrompt = function(answer) {
+Selenium.prototype.doAnswerOnNextPrompt = function (answer) {
   return this.browserbot.setNextPromptResult(answer)
 }
 
-Selenium.prototype.doAssertPrompt = function(message) {
-  return this.browserbot.getPromptMessage().then(function(actualMessage) {
+Selenium.prototype.doAssertPrompt = function (message) {
+  return this.browserbot.getPromptMessage().then(function (actualMessage) {
     if (message != actualMessage)
       return Promise.reject("Prompt message doesn't match actual message")
     else return Promise.resolve(true)
@@ -3764,8 +3763,8 @@ Selenium.prototype.doAssertPrompt = function(message) {
 }
 
 // Modified alert by SideeX comitters (Copyright 2017)
-Selenium.prototype.doAssertAlert = function(message) {
-  return this.browserbot.getAlertMessage().then(function(actualMessage) {
+Selenium.prototype.doAssertAlert = function (message) {
+  return this.browserbot.getAlertMessage().then(function (actualMessage) {
     if (message != actualMessage)
       return Promise.reject("Alert message doesn't match actual message")
     else return Promise.resolve(true)
@@ -3773,31 +3772,31 @@ Selenium.prototype.doAssertAlert = function(message) {
 }
 
 // Modified confirm by SideeX comitters (Copyright 2017)
-Selenium.prototype.doChooseCancelOnNextConfirmation = function() {
+Selenium.prototype.doChooseCancelOnNextConfirmation = function () {
   return this.browserbot.setNextConfirmationResult(false)
 }
 
-Selenium.prototype.doChooseOkOnNextConfirmation = function() {
+Selenium.prototype.doChooseOkOnNextConfirmation = function () {
   return this.browserbot.setNextConfirmationResult(true)
 }
 
-Selenium.prototype.doAssertConfirmation = function(value) {
-  return this.browserbot.getConfirmationMessage().then(function(actualMessage) {
+Selenium.prototype.doAssertConfirmation = function (value) {
+  return this.browserbot.getConfirmationMessage().then(function (actualMessage) {
     if (value != actualMessage)
       return Promise.reject("Confirmation message doesn't match actual message")
     else return Promise.resolve(true)
   })
 }
 
-Selenium.prototype.doShowElement = function(locator) {
+Selenium.prototype.doShowElement = function (locator) {
   const elementForInjectingStyle = document.createElement('link')
   elementForInjectingStyle.rel = 'stylesheet'
   elementForInjectingStyle.href = browser.runtime.getURL(
     '/assets/highlight.css'
   )
-  ;(document.head || document.documentElement).appendChild(
-    elementForInjectingStyle
-  )
+    ; (document.head || document.documentElement).appendChild(
+      elementForInjectingStyle
+    )
   const highlightElement = document.createElement('div')
   highlightElement.id = 'selenium-highlight'
   document.body.appendChild(highlightElement)

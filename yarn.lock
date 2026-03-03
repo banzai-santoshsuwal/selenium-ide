@@ -3263,10 +3263,10 @@ clone@^1.0.2:
   version "1.0.4"
   resolved "https://registry.yarnpkg.com/clone/-/clone-1.0.4.tgz#da309cc263df15994c688ca902179ca3c7cd7c7e"
 
-closure-loader@0.6.0:
-  version "0.6.0"
-  resolved "https://registry.yarnpkg.com/closure-loader/-/closure-loader-0.6.0.tgz#0446e2e49b801ef0b6018e0ed8520ea8a48ebcf8"
-  integrity sha512-vjQFbwe3x9iXqNl2yV/sOEQjn4BpKUWHCY/Uk/EwZW/6hhSt5X0JZT+60TYqn3zXLjMNZKVoLfZi+ntGcztIEQ==
+closure-loader@0.8.1:
+  version "0.8.1"
+  resolved "https://registry.yarnpkg.com/closure-loader/-/closure-loader-0.8.1.tgz#6bfb46ab14c59b05f0ff3125919b50bd1f64f5b3"
+  integrity sha512-8oYN40u9Nv5F1zMW5mFTMB/2X1/N/hnfCe7Sam4GZ8Vx+UtiMCxQWn9XYAJuR7m+sNOxScu0RULqXoPibDlKIg==
   dependencies:
     bluebird "^3.5.0"
     chokidar "^1.7.0"
@@ -13002,10 +13002,10 @@ wcwidth@^1.0.0:
   dependencies:
     defaults "^1.0.3"
 
-webextension-polyfill@^0.3.1:
-  version "0.3.1"
-  resolved "https://registry.yarnpkg.com/webextension-polyfill/-/webextension-polyfill-0.3.1.tgz#fab2aed917a713a5d8221e41febad81c5d0b080f"
-  integrity sha512-ISB42vlgMyM7xE1u6pREeCqmmXjLsYu/nqAR8Dl/gIAnylb+KpRpvKbVkUYNFePhhXn0Obkkc3jasOII9ztUtg==
+webextension-polyfill@^0.12.0:
+  version "0.12.0"
+  resolved "https://registry.yarnpkg.com/webextension-polyfill/-/webextension-polyfill-0.12.0.tgz#f62c57d2cd42524e9fbdcee494c034cae34a3d69"
+  integrity sha512-97TBmpoWJEE+3nFBQ4VocyCdLKfw54rFaJ6EVQYLBCXqCIpLSZkwGgASpv4oPt9gdKCJ80RJlcmNzNn008Ag6Q==
 
 webidl-conversions@^4.0.2:
   version "4.0.2"

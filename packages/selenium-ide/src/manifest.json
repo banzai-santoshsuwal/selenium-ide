@@ -1,6 +1,6 @@
 {
   "description": "Selenium Record and Playback tool for ease of getting acquainted with Selenium WebDriver.",
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "Selenium IDE",
   "version": "3.17.4",
   "version_name": "3.17.4",
@@ -11,7 +11,7 @@
     "64": "icons/icon64.png",
     "128": "icons/icon128.png"
   },
-  "browser_action": {
+  "action": {
     "default_icon": {
       "16": "icons/icon_menu16.png",
       "32": "icons/icon_menu32.png",
@@ -27,28 +27,15 @@
     "webNavigation",
     "storage",
     "debugger",
-    "<all_urls>"
+    "scripting"
   ],
+  "host_permissions": ["<all_urls>"],
   "externally_connectable": {
-    "ids": [
-      "*"
-    ]
+    "ids": ["*"]
   },
-  "web_accessible_resources": [
-    "icons/icon128.png",
-    "icons/icon_light128.png",
-    "assets/prompt.js",
-    "assets/indicator.js",
-    "assets/highlight.css",
-    "bootstrap.html",
-    "indicator.html"
-  ],
-  "content_security_policy": "script-src 'self' 'sha256-W7QWmGne6B9hjKtOqoGmUFOPgpFcUo4Nr/yyMqtgXcU=' 'sha256-g0sGx5oQNWQA7+VAX6oocWOlrBzbLK0jggpU/mFFNHE=' 'unsafe-eval'; object-src 'self'",
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
+      "matches": ["<all_urls>"],
       "js": [
         "assets/vendor/global.js",
         "assets/vendor/selenium-browserdetect.js",
@@ -62,9 +49,28 @@
       "all_frames": true
     }
   ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/icon128.png",
+        "icons/icon_light128.png",
+        "assets/vendor/global.js",
+        "assets/vendor/selenium-browserdetect.js",
+        "assets/atoms.js",
+        "assets/polyfills.js",
+        "assets/escape.js",
+        "assets/playback.js",
+        "assets/record.js",
+        "assets/indicator.js",
+        "assets/highlight.css",
+        "bootstrap.html",
+        "indicator.html"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
   "background": {
-    "scripts": [
-      "assets/background.js"
-    ]
+    "service_worker": "assets/background.js",
+    "type": "module"
   }
 }
