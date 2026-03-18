@@ -28,8 +28,10 @@ function parseFramesFromDoc(docTree) {
 
   while (elements.length) {
     const elem = elements.pop()
-    if (elem.nodeName === 'IFRAME') {
+    if (elem.nodeName === 'IFRAME' || elem.nodeName === 'OBJECT') {
       frames.push(elem)
+      console.log('Does it have contentDocument > ', !!elem.contentDocument)
+      console.log('iframe childrens ', elem && elem.contentDocument ? elem.contentDocument.children : 'No Childrens')
     } else if (elem.children) {
       elements.push(...elem.children)
     }
@@ -57,13 +59,20 @@ function getUrlForFrame(frame) {
 
 function getDocumentNodeIdForFrame(frame) {
   try {
-    return frame.contentDocument.children.find(
-      child =>
-        child.children &&
-        child.children.length &&
-        child.children.length > 1 &&
-        child.children[1].nodeName === 'BODY'
-    ).children[1].nodeId
+    if (frame.contentDocument) {
+      return frame.contentDocument.children.find(
+        child =>
+          child.children &&
+          child.children.length &&
+          child.children.length > 1 &&
+          child.children[1].nodeName === 'BODY'
+      ).children[1].nodeId
+    } else {
+      const html = frame.children.find(child => child.nodeName === 'HTML')
+      const body = html.children.find(n => n.nodeName === 'BODY')
+      console.log(JSON.stringify(body, null, 2))
+      return body.nodeId;
+    }
   } catch (e) {
     return undefined
   }

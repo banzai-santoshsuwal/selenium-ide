@@ -531,20 +531,26 @@ export default class ExtCommand {
   async doType(locator, value, top) {
     if (/^([\w]:\\|\\\\|\/)/.test(value)) {
       const browserName = parsedUA.browser.name
-      if (browserName !== 'Chrome')
+      if (!/(edge|edg|chrome)/i.test(browserName))
         return Promise.reject(
-          new Error('File uploading is only supported in Chrome at this time')
+          new Error('File uploading is only supported in Chrome at this time ' + browserName)
         )
       const connection = new Debugger(this.getCurrentPlayingTabId())
       try {
         await connection.attach()
         const selector = await this.convertToQuerySelector(locator)
-        const nodeId = await connection.querySelector(
+        console.log('selector ', selector)
+        // this is required
+        const frame = await this.getFrameObject(connection)
+        const sessionId = connection.getIFrameSessionId(frame.frameId)
+        console.log('sesion id', sessionId)
+        const nodeId = await connection.sendFrameCommand(sessionId, 'DOM.querySelector',{
+          nodeId: frame.documentNodeId,
           selector,
-          await this.getDocNodeId(connection)
-        )
-        await connection.sendCommand('DOM.setFileInputFiles', {
-          nodeId,
+        })
+        console.log('Node Ids ', nodeId)
+        await connection.sendFrameCommand(sessionId, 'DOM.setFileInputFiles', {
+          nodeId: nodeId.nodeId,
           files: value.split(','),
         })
         await connection.detach()
@@ -553,6 +559,7 @@ export default class ExtCommand {
         }
       } catch (e) {
         await connection.detach()
+        console.error('framed', e)
         if (e instanceof FrameNotFoundError) {
           throw new Error(
             'Unable to upload files due to cross origin frames in the page'
@@ -568,6 +575,7 @@ export default class ExtCommand {
 
   getFrameIds() {
     const frameLocation = this.getCurrentPlayingFrameLocation()
+    console.log('frame location ', frameLocation)
     const frameIds = frameLocation.split(':').map(Math.floor)
     frameIds.shift()
     if (frameIds.length > 0) return frameIds
@@ -580,16 +588,44 @@ export default class ExtCommand {
       return this.getFrameId(frameTree[frameIndices.shift()], frameIndices)
     }
   }
+  
+  async getFrameObject(connection) {
+    try {
+      const docTree = await connection.getDocument()
+      const frameIds = this.getFrameIds()
+      console.log('frame ids', frameIds)
+      if (frameIds) {
+        console.log('I have frame id')
+        // console.log(JSON.stringify(docTree, null, 2))
+        const tree = buildFrameTree(docTree)
+        console.log('tree built ', JSON.stringify(tree, null, 2))
+        const frame = this.getCdpFrame(tree, frameIds)
+        console.log('frames ', JSON.stringify(frame, null, 2))
+        return frame
+      } else {
+        return docTree
+      }
+    } catch (e) {
+      throw new FrameNotFoundError(e.message)
+    }
+  }
 
   async getDocNodeId(connection) {
     try {
       const docTree = await connection.getDocument()
       const frameIds = this.getFrameIds()
+      console.log('frame ids', frameIds)
       if (frameIds) {
+        console.log('I have frame id')
+        // console.log(JSON.stringify(docTree, null, 2))
         const tree = buildFrameTree(docTree)
+        console.log('tree built ', JSON.stringify(tree, null, 2))
         const frame = this.getCdpFrame(tree, frameIds)
+        console.log('frames ', JSON.stringify(frame, null, 2))
         if (frame.documentNodeId) {
           return frame.documentNodeId
+        } else if (frame.nodeId) {
+          return frame.nodeId
         } else {
           throw new Error('frame not found')
         }
@@ -693,12 +729,16 @@ export default class ExtCommand {
   }
 
   async convertToQuerySelector(locator) {
+    console.log('locator', locator)
     let querySelector
     try {
       querySelector = convertLocator(locator)
+      console.log('query selector', querySelector)
     } catch (e) {
       try {
+        console.error('error', e)
         const locators = await this.buildLocators(locator)
+        console.log('built locators', locators)
         for (let loc of locators) {
           try {
             querySelector = convertLocator(loc[0])
